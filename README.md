@@ -18,6 +18,18 @@ Sem `.env.local`, o site roda em **modo demonstração** (sem rede). Links de ex
 
 Para falar com o Supabase, copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`). **O build falha com secret key** (`sb_secret_…`) ou chave JWT antiga.
 
+## Publicar (WEB08)
+
+O site é uma página só: o servidor precisa devolver o `index.html` para qualquer caminho, senão o link `/cadastro?c=…` (que o tutor abre pelo WhatsApp) dá 404. No nginx da VPS:
+
+```nginx
+location / {
+  try_files $uri /index.html;
+}
+```
+
+Conferir abrindo um link de convite pelo WhatsApp no celular, não só no navegador do computador.
+
 ## Estrutura
 
 | Pasta | O que tem | Regra |

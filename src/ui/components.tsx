@@ -8,7 +8,7 @@ export function Header() {
         <div className="header__title">Aconchego Pet Hotel</div>
         <div className="header__subtitle">Cadastro do tutor</div>
       </div>
-      <span className="header__lock" aria-label="Conexão segura" title="Conexão segura">🔒</span>
+      <span className="header__lock" role="img" aria-label="Conexão segura" title="Conexão segura">🔒</span>
     </header>
   );
 }
