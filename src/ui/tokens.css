@@ -1,0 +1,43 @@
+/* Tokens da coleção "Aconchego" do Figma (página "Entrega 1"), os mesmos do app iOS. */
+@import '@fontsource-variable/nunito';
+
+:root {
+  --brand-teal: #2a9db0;
+  --brand-teal-soft: #ddf2f5;
+  --brand-teal-dark: #1b7486;
+  --brand-coral: #ee6a4a;
+  --brand-coral-soft: #fde7e1;
+  --brand-navy: #1d3442;
+  --bg-app: #f4f8f9;
+  --bg-surface: #ffffff;
+  --bg-muted: #eef3f5;
+  --border-default: #e2eaed;
+  --text-primary: #1d3442;
+  --text-secondary: #5f7480;
+  --text-tertiary: #93a4ad;
+  --text-on-brand: #ffffff;
+  --state-ok: #2fa36b;
+  --state-ok-soft: #e1f4ea;
+  --state-warn: #e59a22;
+  --state-warn-soft: #fcefd8;
+  --state-danger: #dd4545;
+  --state-danger-soft: #fbe2e2;
+  --state-off: #b4c3ca;
+
+  --radius-field: 14px;
+  --radius-card: 16px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+
+  color-scheme: light;
+  font-family: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  color: var(--text-primary);
+  background: var(--bg-app);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-app); -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--brand-teal); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

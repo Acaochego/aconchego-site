@@ -1,0 +1,43 @@
+{
+  "rpc": "submit_registration",
+  "_comment": "Segunda foto de perfil no mesmo cão (D73: até 1 foto de perfil e até 5 do cartão de vacina, ambas opcionais). O hint aponta o arquivo que passou do limite.",
+  "args": {
+    "payload": {
+      "invite_code": "fixture-errors0000000000",
+      "consent_accepted": true,
+      "tutor_name": "Diego Ramos",
+      "tutor_phone": "61987654321",
+      "dogs": [
+        {
+          "dog_name": "Pipoca",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000073.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000074.jpg",
+              "original_name": "outra.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000075.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "too_many_files",
+    "hint": "dogs[0].files[1].file_type",
+    "details": null
+  }
+}

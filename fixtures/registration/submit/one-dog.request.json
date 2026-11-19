@@ -1,0 +1,32 @@
+{
+  "invite_code": "fixture-one-dog000000000",
+  "consent_accepted": true,
+  "tutor_name": "Ana Souza",
+  "tutor_phone": "(61) 99876-5432",
+  "tutor_cpf": "529.982.247-25",
+  "tutor_address": "SQN 210 Bloco C, Apto 302, Asa Norte, Brasília/DF",
+  "dogs": [
+    {
+      "dog_name": "Rex",
+      "dog_breed": "Vira-lata",
+      "dog_birth_date": "2023-07-15",
+      "dog_sex": "MALE",
+      "dog_is_neutered": true,
+      "dog_size": "MEDIUM",
+      "files": [
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a00/a3c9e0d2-7b41-4e6f-9a58-1d2e3f405060.jpg",
+          "original_name": "IMG_2041.HEIC",
+          "mime_type": "image/jpeg",
+          "file_type": "DOG_PHOTO"
+        },
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a00/d0000000-0000-4000-8000-000000000001.jpg",
+          "original_name": "cartao-vacina.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "VACCINATION_CARD"
+        }
+      ]
+    }
+  ]
+}

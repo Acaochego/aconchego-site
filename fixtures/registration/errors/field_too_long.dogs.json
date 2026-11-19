@@ -1,0 +1,207 @@
+{
+  "rpc": "submit_registration",
+  "_comment": "Mais de 10 cães (P-09).",
+  "args": {
+    "payload": {
+      "invite_code": "fixture-errors0000000000",
+      "consent_accepted": true,
+      "tutor_name": "Diego Ramos",
+      "tutor_phone": "61987654321",
+      "dogs": [
+        {
+          "dog_name": "Cão 1",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000012.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000013.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 2",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000014.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000015.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 3",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000016.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000017.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 4",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000018.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000019.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 5",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000020.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000021.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 6",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000022.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000023.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 7",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000024.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000025.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 8",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000026.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000027.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 9",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000028.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000029.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 10",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000030.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000031.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        },
+        {
+          "dog_name": "Cão 11",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000032.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000033.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "field_too_long",
+    "hint": "dogs",
+    "details": null
+  }
+}

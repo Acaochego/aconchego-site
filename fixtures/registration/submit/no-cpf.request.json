@@ -1,0 +1,25 @@
+{
+  "invite_code": "fixture-no-cpf0000000000",
+  "consent_accepted": true,
+  "tutor_name": "Diego Ramos",
+  "tutor_phone": "61987654321",
+  "dogs": [
+    {
+      "dog_name": "Pipoca",
+      "files": [
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a03/d0000000-0000-4000-8000-000000000008.jpg",
+          "original_name": "perfil.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "DOG_PHOTO"
+        },
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a03/d0000000-0000-4000-8000-000000000009.jpg",
+          "original_name": "cartao-vacina.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "VACCINATION_CARD"
+        }
+      ]
+    }
+  ]
+}

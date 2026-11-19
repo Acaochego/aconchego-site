@@ -1,0 +1,12 @@
+{
+  "invite_code": "fixture-no-photos0000000",
+  "consent_accepted": true,
+  "tutor_name": "Elisa Prado",
+  "tutor_phone": "(61) 99555-0101",
+  "dogs": [
+    {
+      "dog_name": "Bento",
+      "dog_size": "MEDIUM"
+    }
+  ]
+}

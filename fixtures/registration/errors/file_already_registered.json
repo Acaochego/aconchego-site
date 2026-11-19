@@ -1,0 +1,37 @@
+{
+  "rpc": "submit_registration",
+  "_comment": "A mesma chave duas vezes no payload (P-13). Com o link de convite (D72), um reenvio depois de timeout responde invite_used antes de chegar às fotos.",
+  "args": {
+    "payload": {
+      "invite_code": "fixture-errors0000000000",
+      "consent_accepted": true,
+      "tutor_name": "Diego Ramos",
+      "tutor_phone": "61987654321",
+      "dogs": [
+        {
+          "dog_name": "Pipoca",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d6f2b3a5-0e74-4b92-8d8b-405162738393.jpg",
+              "original_name": "foto.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d6f2b3a5-0e74-4b92-8d8b-405162738393.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "file_already_registered",
+    "hint": "dogs[0].files[1].storage_key",
+    "details": null
+  }
+}

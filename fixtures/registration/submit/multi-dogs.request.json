@@ -1,0 +1,74 @@
+{
+  "invite_code": "fixture-multi-dogs000000",
+  "consent_accepted": true,
+  "tutor_name": "Bruno Carvalho",
+  "tutor_phone": "+55 61 98123-4567",
+  "tutor_cpf": "11144477735",
+  "emergency_contact_name": "Carla Carvalho",
+  "emergency_contact_phone": "61 99111-2233",
+  "dogs": [
+    {
+      "dog_name": "Luna",
+      "dog_sex": "FEMALE",
+      "dog_size": "SMALL",
+      "dog_energy_level": "HIGH",
+      "veterinarian_name": "Dra. Paula Lima",
+      "veterinarian_phone": "(61) 3322-1100",
+      "files": [
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02/d0000000-0000-4000-8000-000000000002.jpg",
+          "original_name": "perfil.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "DOG_PHOTO"
+        },
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02/d0000000-0000-4000-8000-000000000003.jpg",
+          "original_name": "cartao-vacina.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "VACCINATION_CARD"
+        }
+      ]
+    },
+    {
+      "dog_name": "Thor",
+      "dog_sex": "MALE",
+      "dog_size": "LARGE",
+      "dog_energy_level": "LOW",
+      "veterinarian_name": "Dr. Marcos Teixeira",
+      "veterinarian_phone": "(61) 99444-5566",
+      "files": [
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02/d0000000-0000-4000-8000-000000000004.jpg",
+          "original_name": "perfil.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "DOG_PHOTO"
+        },
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02/d0000000-0000-4000-8000-000000000005.jpg",
+          "original_name": "cartao-vacina.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "VACCINATION_CARD"
+        }
+      ]
+    },
+    {
+      "dog_name": "Mel",
+      "dog_birth_date": "2025-06-01",
+      "dog_size": "SMALL",
+      "files": [
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02/d0000000-0000-4000-8000-000000000006.jpg",
+          "original_name": "perfil.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "DOG_PHOTO"
+        },
+        {
+          "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02/d0000000-0000-4000-8000-000000000007.jpg",
+          "original_name": "cartao-vacina.jpg",
+          "mime_type": "image/jpeg",
+          "file_type": "VACCINATION_CARD"
+        }
+      ]
+    }
+  ]
+}
