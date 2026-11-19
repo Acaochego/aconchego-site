@@ -27,4 +27,14 @@ Para falar com o Supabase, copie `.env.example` para `.env.local` e preencha `VI
 | `src/adapters/` | `RegistrationApi` (interface), `mock.ts` (demonstração) e `supabase/` (as funções; DTOs só aqui) | as telas nunca chamam `fetch` nem veem DTO |
 | `src/features/` | link de convite e formulário | usam só `RegistrationApi` |
 | `src/ui/` | tokens do Figma e componentes | |
-| `fixtures/registration/` | **cópia idêntica** das fixtures do contrato (`npm run sync-fixtures`, a partir de `../aconchego-ios`, branch `main`) | não editar à mão |
+| `fixtures/registration/` | **cópia idêntica** das fixtures do contrato, da branch `main` do `aconchego-ios` | não editar à mão |
+
+## Atualizar as fixtures
+
+Rode quando o contrato mudar no `aconchego-ios` (por exemplo, depois do merge de um PR de banco):
+
+```bash
+ACONCHEGO_IOS_DIR=/caminho/para/aconchego-ios npm run sync-fixtures
+```
+
+Sem a variável, o script procura em `../aconchego-ios`. A origem (commit) fica em `fixtures/SOURCE.txt`.
