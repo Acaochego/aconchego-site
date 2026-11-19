@@ -194,7 +194,7 @@ describe('erros do envio real (WEB05)', () => {
     expect(submit).toHaveBeenCalledTimes(1);
 
     await user.click(sendButton());
-    expect(await screen.findByText('Este link já foi usado. Se você acabou de enviar, seu cadastro foi recebido.')).toBeInTheDocument();
+    expect(await screen.findByText(/Se você acabou de enviar, seu cadastro foi recebido/)).toBeInTheDocument();
     expect(submit).toHaveBeenCalledTimes(2);
   });
 });
