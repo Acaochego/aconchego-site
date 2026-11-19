@@ -1,0 +1,68 @@
+{
+  "_comment": "Links de convite (D72) usados pelas fixtures. O teste do banco os cria antes de rodar submit/* e errors/*; o site e o app só precisam do invite_code dos payloads.",
+  "invites": [
+    {
+      "name": "one-dog",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a00",
+      "code": "fixture-one-dog000000000",
+      "state": "open",
+      "used_by": "submit/one-dog"
+    },
+    {
+      "name": "full",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a01",
+      "code": "fixture-full000000000000",
+      "state": "open",
+      "used_by": "submit/full"
+    },
+    {
+      "name": "multi-dogs",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a02",
+      "code": "fixture-multi-dogs000000",
+      "state": "open",
+      "used_by": "submit/multi-dogs"
+    },
+    {
+      "name": "no-cpf",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a03",
+      "code": "fixture-no-cpf0000000000",
+      "state": "open",
+      "used_by": "submit/no-cpf"
+    },
+    {
+      "name": "no-photos",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a04",
+      "code": "fixture-no-photos0000000",
+      "state": "open",
+      "used_by": "submit/no-photos"
+    },
+    {
+      "name": "errors",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10",
+      "code": "fixture-errors0000000000",
+      "state": "open",
+      "used_by": "errors/* (erros de validação não consomem o link)"
+    },
+    {
+      "name": "used",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a11",
+      "code": "fixture-used000000000000",
+      "state": "used",
+      "used_by": "errors/invite_used"
+    },
+    {
+      "name": "expired",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a12",
+      "code": "fixture-expired000000000",
+      "state": "expired",
+      "used_by": "errors/invite_expired"
+    },
+    {
+      "name": "revoked",
+      "id": "0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a13",
+      "code": "fixture-revoked000000000",
+      "state": "revoked",
+      "used_by": "cancelado pelo ADMIN (responde invite_invalid)"
+    }
+  ]
+}

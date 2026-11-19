@@ -1,5 +1,52 @@
 # Aconchego · site do tutor
 
-Formulário de cadastro do tutor, aberto só por um link de convite do hotel (D72). Fala com o Supabase do projeto pelas Edge Functions, só com a chave pública.
+Formulário de cadastro do tutor, aberto só por um link de convite do hotel (`/cadastro?c={code}`, D72). Fala com o Supabase pelas Edge Functions (`registration-invite`, `r2-upload-url`, `submit-registration`), só com a **chave pública**. O tutor não tem login e não lê nenhuma tabela (RN07).
 
-Os contratos (campos, erros e fixtures) ficam no repo [`Acaochego/aconchego-ios`](https://github.com/Acaochego/aconchego-ios) (`docs/contracts/`), que é a fonte da verdade.
+Os contratos (campos, erros e fixtures) ficam no repo [`Acaochego/aconchego-ios`](https://github.com/Acaochego/aconchego-ios), em `docs/contracts/`. Ele é a fonte da verdade: mudança de contrato é PR lá e depois uma nova cópia aqui.
+
+## Rodar
+
+```bash
+npm install
+npm run dev        # http://localhost:5173/cadastro?c=demo-aberto
+npm test           # testes (inclui o schema contra as fixtures)
+npm run typecheck
+npm run build      # gera dist/ (deploy na VPS: WEB08)
+```
+
+Sem `.env.local`, o site roda em **modo demonstração** (sem rede). Links de exemplo: `?c=demo-aberto`, `?c=demo-usado`, `?c=demo-expirado`, `?c=demo-cancelado` e os códigos de `fixtures/registration/invites.json`.
+
+Para falar com o Supabase, copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`). **O build falha com secret key** (`sb_secret_…`) ou chave JWT antiga.
+
+## Publicar (WEB08)
+
+O site é uma página só: o servidor precisa devolver o `index.html` para qualquer caminho, senão o link `/cadastro?c=…` (que o tutor abre pelo WhatsApp) dá 404. No nginx da VPS:
+
+```nginx
+location / {
+  try_files $uri /index.html;
+}
+```
+
+Conferir abrindo um link de convite pelo WhatsApp no celular, não só no navegador do computador.
+
+## Estrutura
+
+| Pasta | O que tem | Regra |
+|---|---|---|
+| `src/domain/` | tipos do formulário (camelCase) | sem React, sem rede |
+| `src/validation/` | telefone, CPF e datas (mesmos algoritmos do banco) e o schema Zod do payload | sem React, sem rede |
+| `src/adapters/` | `RegistrationApi` (interface), `mock.ts` (demonstração) e `supabase/` (as funções; DTOs só aqui) | as telas nunca chamam `fetch` nem veem DTO |
+| `src/features/` | link de convite e formulário | usam só `RegistrationApi` |
+| `src/ui/` | tokens do Figma e componentes | |
+| `fixtures/registration/` | **cópia idêntica** das fixtures do contrato, da branch `main` do `aconchego-ios` | não editar à mão |
+
+## Atualizar as fixtures
+
+Rode quando o contrato mudar no `aconchego-ios` (por exemplo, depois do merge de um PR de banco):
+
+```bash
+ACONCHEGO_IOS_DIR=/caminho/para/aconchego-ios npm run sync-fixtures
+```
+
+Sem a variável, o script procura em `../aconchego-ios`. A origem (commit) fica em `fixtures/SOURCE.txt`.

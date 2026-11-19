@@ -1,0 +1,18 @@
+{
+  "rpc": "submit_registration",
+  "args": {
+    "payload": {
+      "invite_code": "fixture-errors0000000000",
+      "consent_accepted": true,
+      "tutor_name": "Diego Ramos",
+      "tutor_phone": "61987654321",
+      "dogs": []
+    }
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "dogs_required",
+    "hint": "dogs",
+    "details": null
+  }
+}

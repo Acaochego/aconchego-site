@@ -1,0 +1,43 @@
+{
+  "rpc": "submit_registration",
+  "_comment": "OTHER não é aceito no formulário.",
+  "args": {
+    "payload": {
+      "invite_code": "fixture-errors0000000000",
+      "consent_accepted": true,
+      "tutor_name": "Diego Ramos",
+      "tutor_phone": "61987654321",
+      "dogs": [
+        {
+          "dog_name": "Pipoca",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d6f2b3a5-0e74-4b92-8d8b-405162738393.jpg",
+              "original_name": "foto.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "OTHER"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000050.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000051.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "invalid_option",
+    "hint": "dogs[0].files[0].file_type",
+    "details": null
+  }
+}

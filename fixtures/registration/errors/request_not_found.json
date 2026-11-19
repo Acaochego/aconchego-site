@@ -1,0 +1,12 @@
+{
+  "rpc": "approve_registration_request",
+  "args": {
+    "p_request_id": "00000000-0000-4000-8000-000000000000"
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "request_not_found",
+    "hint": "p_request_id",
+    "details": null
+  }
+}

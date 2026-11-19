@@ -1,0 +1,19 @@
+{
+  "_comment": "Pedido de link além do limite do link de convite (200 por link). Erro da função r2-upload-url, HTTP 429. No limite por IP (200 por hora) o hint é null e a resposta traz Retry-After.",
+  "args": {
+    "body": {
+      "scope": "registration",
+      "invite_code": "fixture-errors0000000000",
+      "mime_type": "image/jpeg",
+      "size_bytes": 412345
+    }
+  },
+  "expected_status": 429,
+  "expected_error": {
+    "code": "P0001",
+    "message": "rate_limited",
+    "hint": "invite_code",
+    "details": null
+  },
+  "function": "r2-upload-url"
+}

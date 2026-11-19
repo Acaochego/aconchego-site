@@ -1,0 +1,37 @@
+{
+  "rpc": "submit_registration",
+  "args": {
+    "payload": {
+      "invite_code": "fixture-errors0000000000",
+      "consent_accepted": true,
+      "tutor_name": "Diego Ramos",
+      "tutor_phone": "61987654321",
+      "dogs": [
+        {
+          "dog_name": "Pipoca",
+          "dog_size": "GIANT",
+          "files": [
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000052.jpg",
+              "original_name": "perfil.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "DOG_PHOTO"
+            },
+            {
+              "storage_key": "pending/0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a10/d0000000-0000-4000-8000-000000000053.jpg",
+              "original_name": "cartao-vacina.jpg",
+              "mime_type": "image/jpeg",
+              "file_type": "VACCINATION_CARD"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "invalid_option",
+    "hint": "dogs[0].dog_size",
+    "details": null
+  }
+}
