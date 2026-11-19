@@ -1,28 +1,24 @@
 import type { InviteState } from '../../domain/types';
+import { hotelWhatsAppUrl } from '../../site';
 
+// Textos do contrato (registration.md › Códigos), os mesmos ao abrir o link e no envio.
 const TEXT: Record<Exclude<InviteState, 'open'>, { title: string; body: string }> = {
-  expired: {
-    title: 'Este link expirou',
-    body: 'Os links de cadastro valem por 7 dias. Peça um link novo ao Aconchego Pet Hotel pelo WhatsApp.',
-  },
-  used: {
-    title: 'Este link já foi usado',
-    body: 'O cadastro deste link já foi enviado. Se precisar cadastrar outro cão, peça um link novo ao hotel.',
-  },
-  invalid: {
-    title: 'Link inválido',
-    body: 'Confira se o endereço está completo ou peça um link novo ao Aconchego Pet Hotel pelo WhatsApp.',
-  },
+  expired: { title: 'Este link expirou', body: 'Este link expirou. Peça um novo link ao hotel.' },
+  used: { title: 'Este link já foi usado', body: 'Este link já foi usado. Se você acabou de enviar, seu cadastro foi recebido.' },
+  invalid: { title: 'Link inválido', body: 'Este link não é válido. Peça um novo link ao hotel.' },
 };
 
 /** W01 · Link inválido, usado ou expirado. O formulário nunca aparece aqui. */
-export function LinkStatusScreen({ state }: { state: Exclude<InviteState, 'open'> }) {
+export function LinkStatusScreen({ state, whatsAppUrl = hotelWhatsAppUrl() }: { state: Exclude<InviteState, 'open'>; whatsAppUrl?: string | null }) {
   const text = TEXT[state];
   return (
     <main className="status">
       <div className="status__icon" aria-hidden>🔗</div>
       <h1 className="status__title">{text.title}</h1>
       <p className="muted">{text.body}</p>
+      {whatsAppUrl && (
+        <a className="button" href={whatsAppUrl} target="_blank" rel="noreferrer">Falar com o hotel pelo WhatsApp</a>
+      )}
     </main>
   );
 }

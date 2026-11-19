@@ -50,3 +50,16 @@ textarea.field__input { min-height: 84px; resize: vertical; }
 .status__title { font-size: 24px; font-weight: 800; margin: 8px 0 0; }
 .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--border-default); border-top-color: var(--brand-teal); animation: spin 1s linear infinite; margin: 64px auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.notice--warn { background: var(--state-warn-soft); color: var(--text-primary); margin: 0; }
+.prose { display: flex; flex-direction: column; gap: 8px; }
+a.button { display: block; text-align: center; text-decoration: none; }
+.consent { display: flex; gap: 12px; align-items: flex-start; }
+.consent input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--brand-teal); flex: none; }
+.consent__label { font-weight: 700; }
+.summary { display: flex; flex-direction: column; gap: 6px; }
+.summary__head { display: flex; justify-content: space-between; align-items: center; }
+.summary__row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.summary__row span:first-child { color: var(--text-secondary); }
+.summary__row span:last-child { text-align: right; overflow-wrap: anywhere; }
+.status__icon--ok { background: var(--state-ok-soft); color: var(--state-ok); font-weight: 800; }
