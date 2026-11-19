@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../App';
 import { mockApi } from '../../adapters/mock';
@@ -28,6 +28,13 @@ describe('serializador e regras do cão', () => {
     const dog = { ...emptyDog(), name: ' Rex ' };
     expect(validateDog(dog)).toEqual({});
     expect(dogPayload(dog)).toEqual({ dog_name: 'Rex' });
+  });
+
+  it('experiência em hotel só vai quando a resposta é "Sim"', () => {
+    const dog = { ...emptyDog(), name: 'Rex', boardingExperience: 'Se adaptou bem' };
+    expect(dogPayload({ ...dog, previouslyBoarded: true }).dog_boarding_experience).toBe('Se adaptou bem');
+    expect(dogPayload({ ...dog, previouslyBoarded: false })).not.toHaveProperty('dog_boarding_experience');
+    expect(dogPayload({ ...dog, previouslyBoarded: null })).not.toHaveProperty('dog_boarding_experience');
   });
 
   it('sim/não sem resposta fica fora; "não" é resposta', () => {
@@ -125,5 +132,27 @@ describe('etapa dos cães (W03, W04)', () => {
     expect(no).toHaveAttribute('aria-pressed', 'true');
     await user.click(no);
     expect(no).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('a idade aparece como ajuda do campo, com o rótulo fixo', async () => {
+    const user = userEvent.setup();
+    await toDogsStep(user);
+    await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
+    const birth = screen.getByLabelText('Nascimento');
+    await user.type(birth, '2023-07-15');
+    expect(screen.getByLabelText('Nascimento')).toHaveAccessibleDescription(/Idade: \d+ anos?/);
+  });
+
+  it('o voltar do navegador fecha o editor do cão, sem sair da etapa', async () => {
+    const user = userEvent.setup();
+    await toDogsStep(user);
+    await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
+    await user.type(screen.getByLabelText('Nome do cão *'), 'Rex');
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(await screen.findByRole('heading', { name: 'Seus cães' })).toBeInTheDocument();
+    expect(screen.getByText('0 de 10 cães')).toBeInTheDocument(); // não salvou
   });
 });

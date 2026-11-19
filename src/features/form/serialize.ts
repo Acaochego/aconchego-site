@@ -49,7 +49,8 @@ export function dogPayload(dog: DogDraft) {
     dog_sociability_people: text(dog.sociabilityPeople),
     dog_incident_history: text(dog.incidentHistory),
     dog_previously_boarded: yesNo(dog.previouslyBoarded),
-    dog_boarding_experience: text(dog.boardingExperience),
+    // Só vai com "Sim": se o tutor trocar para "Não", o texto escondido não é enviado.
+    dog_boarding_experience: dog.previouslyBoarded === true ? text(dog.boardingExperience) : undefined,
     dog_sleeping_spot: text(dog.sleepingSpot),
     dog_separation_anxiety: yesNo(dog.separationAnxiety),
     dog_uses_repellent_collar: yesNo(dog.usesRepellentCollar),

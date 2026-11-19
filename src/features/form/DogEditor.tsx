@@ -72,7 +72,7 @@ export function DogEditor({
       <Field id="dog_name" label="Nome do cão *" value={dog.name} onChange={text('name')} error={errors.dog_name} />
       <div className="row">
         <Field id="dog_breed" label="Raça" placeholder="Ex.: SRD" value={dog.breed} onChange={text('breed')} error={errors.dog_breed} />
-        <Field id="dog_birth_date" label={age ? `Nascimento (${age})` : 'Nascimento'} type="date" max={todayInSaoPaulo()}
+        <Field id="dog_birth_date" label="Nascimento" type="date" max={todayInSaoPaulo()} hint={age ? `Idade: ${age}` : null}
           value={dog.birthDate} onChange={text('birthDate')} error={errors.dog_birth_date} />
       </div>
       <Choice label="Sexo" value={dog.sex} options={SEX} onChange={(sex) => update({ sex })} />
@@ -120,7 +120,6 @@ export function DogEditor({
       <Field id="dog_sleeping_spot" label="Onde costuma dormir?" value={dog.sleepingSpot} onChange={text('sleepingSpot')} />
       <Choice label="Tem ansiedade de separação?" value={dog.separationAnxiety} options={YES_NO} onChange={(separationAnxiety) => update({ separationAnxiety })} />
 
-      <p className="hint">As fotos (opcionais) entram em breve.</p>
       <button className="button" type="submit">Salvar cão</button>
       <button className="button button--link" type="button" onClick={onCancel}>Voltar sem salvar</button>
       {onRemove && (confirmRemove ? (
