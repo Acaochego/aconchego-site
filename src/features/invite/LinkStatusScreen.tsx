@@ -1,10 +1,11 @@
 import type { InviteState } from '../../domain/types';
 import { hotelWhatsAppUrl } from '../../site';
 
-// Textos do contrato (registration.md › Códigos), os mesmos ao abrir o link e no envio.
+// Título + texto = a mensagem do contrato (registration.md › Códigos), sem repetir a frase.
+// Os mesmos ao abrir o link e no envio.
 const TEXT: Record<Exclude<InviteState, 'open'>, { title: string; body: string }> = {
-  expired: { title: 'Este link expirou', body: 'Este link expirou. Peça um novo link ao hotel.' },
-  used: { title: 'Este link já foi usado', body: 'Este link já foi usado. Se você acabou de enviar, seu cadastro foi recebido.' },
+  expired: { title: 'Este link expirou', body: 'Os links de cadastro valem por 7 dias. Peça um novo link ao hotel.' },
+  used: { title: 'Este link já foi usado', body: 'Se você acabou de enviar, seu cadastro foi recebido. Para cadastrar outro cão, peça um novo link ao hotel.' },
   invalid: { title: 'Link inválido', body: 'Este link não é válido. Peça um novo link ao hotel.' },
 };
 
