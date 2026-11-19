@@ -143,3 +143,58 @@ describe('telas do link e privacidade (WEB04)', () => {
     expect(joinNames(['Thor', 'Mel', 'Bidu'])).toBe('Thor, Mel e Bidu');
   });
 });
+
+describe('erros do envio real (WEB05)', () => {
+  it('erro num campo do tutor volta para a etapa 1 com o erro no campo; corrigir e reenviar funciona', async () => {
+    const user = userEvent.setup();
+    const api = mockApi({ latencyMs: 0, failNext: { message: 'invalid_phone', hint: 'tutor_phone' } });
+    await toReview(user, api);
+    await user.click(consent());
+    await user.click(sendButton());
+
+    const phone = await screen.findByLabelText('Telefone (WhatsApp) *');
+    expect(phone).toHaveAccessibleDescription('Telefone inválido. Use DDD + número.');
+    expect(phone).toHaveFocus();
+    await user.clear(phone);
+    await user.type(phone, '61998765433');
+    expect(phone).not.toHaveAccessibleDescription(/inválido/);
+
+    await user.click(screen.getByRole('button', { name: 'Continuar · cães' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar · revisar e enviar' }));
+    expect(consent()).toBeChecked();
+    await user.click(sendButton());
+    expect(await screen.findByRole('heading', { name: 'Cadastro enviado!' })).toBeInTheDocument();
+  });
+
+  it('erro num campo do 2º cão abre o editor dele, com o erro no campo', async () => {
+    const user = userEvent.setup();
+    const api = mockApi({ latencyMs: 0, failNext: { message: 'field_too_long', hint: 'dogs[1].dog_breed' } });
+    await toReview(user, api, ['Thor', 'Mel']);
+    await user.click(consent());
+    await user.click(sendButton());
+
+    expect(await screen.findByRole('heading', { name: 'Mel' })).toBeInTheDocument();
+    expect(screen.getByText('Cão 2 de 2')).toBeInTheDocument();
+    expect(screen.getByLabelText('Raça')).toHaveAccessibleDescription('Texto muito longo.');
+    expect(screen.getByLabelText('Raça')).toHaveFocus();
+  });
+
+  it('resposta perdida: avisa, não reenvia sozinho, e o reenvio mostra que o link já foi usado', async () => {
+    const user = userEvent.setup();
+    const api = mockApi({ latencyMs: 0 });
+    const submit = vi.spyOn(api, 'submit')
+      .mockRejectedValueOnce(new ContractFailure({ code: 'network', message: 'network_uncertain', hint: null }))
+      .mockRejectedValueOnce(new ContractFailure({ code: 'P0001', message: 'invite_used', hint: 'invite_code' }));
+    await toReview(user, api);
+    await user.click(consent());
+    await user.click(sendButton());
+
+    expect(await screen.findByText('Não sabemos se o cadastro chegou.')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(submit).toHaveBeenCalledTimes(1);
+
+    await user.click(sendButton());
+    expect(await screen.findByText('Este link já foi usado. Se você acabou de enviar, seu cadastro foi recebido.')).toBeInTheDocument();
+    expect(submit).toHaveBeenCalledTimes(2);
+  });
+});

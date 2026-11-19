@@ -3,20 +3,37 @@ import type { RegistrationApi } from '../api';
 import { ContractFailure, contractErrorOf } from '../errors';
 import type { RegistrationPayload } from '../../validation/payload';
 
+/** Resposta de submit-registration (registration.md › Saída). */
+type SubmitResponseDto = { request_id: string; dogs: Array<{ position: number; request_dog_id: string }> };
+
 /**
  * Edge Functions do Supabase, só com a chave PUBLICÁVEL (o site nunca tem secret key,
  * e o tutor não lê nenhuma tabela: RN07). DTOs ficam aqui dentro.
  */
-export function supabaseApi(url: string, publishableKey: string, fetchImpl: typeof fetch = fetch): RegistrationApi {
-  const call = async (fn: string, body: unknown): Promise<Response> => {
+export function supabaseApi(
+  url: string,
+  publishableKey: string,
+  fetchImpl: typeof fetch = fetch,
+  options: { submitTimeoutMs?: number } = {},
+): RegistrationApi {
+  /**
+   * Sem resposta (rede caiu ou passou do tempo): `network`. No envio, isso vira
+   * `network_uncertain`, porque o cadastro pode ter chegado mesmo assim.
+   */
+  const call = async (fn: string, body: unknown, timeoutMs?: number): Promise<Response> => {
+    const controller = new AbortController();
+    const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : undefined;
     try {
       return await fetchImpl(`${url}/functions/v1/${fn}`, {
         method: 'POST',
         headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+        signal: controller.signal,
       });
     } catch {
       throw new ContractFailure({ code: 'network', message: 'network', hint: null });
+    } finally {
+      clearTimeout(timer);
     }
   };
 
@@ -34,9 +51,20 @@ export function supabaseApi(url: string, publishableKey: string, fetchImpl: type
       if (state) return { state };
       throw new ContractFailure(error);
     },
-    async submit(_payload: RegistrationPayload): Promise<SubmitResult> {
-      // WEB05: envio real (submit-registration) e erros por campo.
-      throw new ContractFailure({ code: 'not_implemented', message: 'not_implemented', hint: null });
+    async submit(payload: RegistrationPayload): Promise<SubmitResult> {
+      let res: Response;
+      try {
+        res = await call('submit-registration', payload, options.submitTimeoutMs ?? 45_000);
+      } catch {
+        // A função pode ter gravado antes de a resposta se perder: nunca reenviar sozinho.
+        throw new ContractFailure({ code: 'network', message: 'network_uncertain', hint: null });
+      }
+      if (!res.ok) throw new ContractFailure(await contractErrorOf(res));
+      const body = (await res.json()) as SubmitResponseDto;
+      return {
+        requestId: body.request_id,
+        dogs: body.dogs.map((dog) => ({ position: dog.position, requestDogId: dog.request_dog_id })),
+      };
     },
   };
 }

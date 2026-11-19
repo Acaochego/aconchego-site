@@ -1,19 +1,54 @@
 import { ContractFailure } from '../../adapters/errors';
 import type { InviteState } from '../../domain/types';
+import { messageFor } from '../../validation/messages';
 
-/** O que fazer com um erro do envio: tela do link ou aviso na revisão (WEB05 amplia). */
+/**
+ * O que fazer com um erro do envio (registration.md › Códigos). O texto do servidor
+ * nunca aparece: só a mensagem do código, e erro desconhecido vira um aviso genérico.
+ */
 export type SubmitFailure =
+  /** Link fechado: tela do link (W01), nunca o formulário. */
   | { kind: 'link'; state: Exclude<InviteState, 'open'> }
+  /** Campo do tutor: volta para a etapa 1 com o erro no campo. */
+  | { kind: 'tutor'; field: string; message: string }
+  /** Campo de um cão: abre o editor dele com o erro no campo. */
+  | { kind: 'dog'; dogIndex: number; field: string; message: string }
+  /** Uma foto de um cão (dogs[i].files[j]): volta para a foto (WEB06). */
+  | { kind: 'photo'; dogIndex: number; fileIndex: number; code: string; message: string }
+  /** Quantidade de cães: volta para a lista. */
+  | { kind: 'dogs'; message: string }
+  /** O aceite (não deveria acontecer: o site confere antes). */
+  | { kind: 'consent'; message: string }
+  /** Sem campo: aviso na revisão, com os dados preservados. */
   | { kind: 'notice'; title: string; detail: string };
 
 const LINK: Record<string, Exclude<InviteState, 'open'>> = { invite_invalid: 'invalid', invite_used: 'used', invite_expired: 'expired' };
 
+const UNCERTAIN = {
+  kind: 'notice',
+  title: 'Não sabemos se o cadastro chegou.',
+  detail: 'A conexão caiu durante o envio. Confira a internet e toque em Enviar cadastro de novo: se ele já tiver chegado, avisamos que o link já foi usado.',
+} as const;
+
+const GENERIC = {
+  kind: 'notice',
+  title: 'Não conseguimos enviar agora.',
+  detail: 'Seus dados continuam aqui. Confira a internet e toque em Enviar cadastro de novo.',
+} as const;
+
 export function submitFailureOf(error: unknown): SubmitFailure {
-  const message = error instanceof ContractFailure ? error.error.message : null;
-  if (message && LINK[message]) return { kind: 'link', state: LINK[message] };
-  return {
-    kind: 'notice',
-    title: 'Não conseguimos enviar agora.',
-    detail: 'Seus dados continuam aqui. Confira a internet e toque em Enviar cadastro de novo.',
-  };
+  if (!(error instanceof ContractFailure)) return GENERIC;
+  const { message: code, hint } = error.error;
+  if (LINK[code]) return { kind: 'link', state: LINK[code] };
+  if (code === 'network_uncertain') return UNCERTAIN;
+  if (code === 'consent_required') return { kind: 'consent', message: messageFor(code, 'consent_accepted') };
+  if (!hint) return GENERIC;
+
+  const file = /^dogs\[(\d+)\]\.files\[(\d+)\]\.(\w+)$/.exec(hint);
+  if (file) return { kind: 'photo', dogIndex: Number(file[1]), fileIndex: Number(file[2]), code, message: messageFor(code, file[3]!) };
+  const dog = /^dogs\[(\d+)\]\.(\w+)$/.exec(hint);
+  if (dog) return { kind: 'dog', dogIndex: Number(dog[1]), field: dog[2]!, message: messageFor(code, hint) };
+  if (hint === 'dogs') return { kind: 'dogs', message: messageFor(code, hint) };
+  if (/^(tutor_|emergency_contact_)\w+$/.test(hint)) return { kind: 'tutor', field: hint, message: messageFor(code, hint) };
+  return GENERIC;
 }

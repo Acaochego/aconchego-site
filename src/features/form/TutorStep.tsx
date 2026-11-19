@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TutorDraft } from '../../domain/types';
 import { messageFor } from '../../validation/messages';
 import { fieldErrorsOf, tutorSchema } from '../../validation/payload';
@@ -34,6 +34,11 @@ export function TutorStep({
   const [errors, setErrors] = useState<FieldErrors>({});
   const touched = useRef(false);
   const shown = { ...serverErrors, ...errors };
+
+  // Voltou do envio com erro num campo: o foco vai para ele.
+  useEffect(() => {
+    focusFirstError(serverErrors, ORDER);
+  }, [serverErrors]);
   const set = (key: keyof TutorDraft) => (value: string) => {
     const next = { ...tutor, [key]: value };
     onChange(next);

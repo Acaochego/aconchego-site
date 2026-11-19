@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DietType, DogDraft, DogSex, DogSize, EnergyLevel } from '../../domain/types';
 import { ageFrom, todayInSaoPaulo } from '../../validation/dates';
 import { messageFor } from '../../validation/messages';
@@ -47,6 +47,13 @@ export function DogEditor({
   const [errors, setErrors] = useState<FieldErrors>(initialErrors);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const touched = useRef(Object.keys(initialErrors).length > 0);
+
+  // Abriu com erro (da revisão ou do servidor): o foco vai para o 1º campo marcado.
+  useEffect(() => {
+    focusFirstError(initialErrors, ORDER);
+    // só ao abrir
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const update = (patch: Partial<DogDraft>) => {
     const next = { ...dog, ...patch };
     setDog(next);
