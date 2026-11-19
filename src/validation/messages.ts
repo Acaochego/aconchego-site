@@ -20,7 +20,10 @@ const BY_FIELD: Record<string, Record<string, string>> = {
   emergency_contact_phone: { required_field: 'Se preencher um, preencha os dois.' },
 };
 
-export function messageFor(code: string, hint: string): string {
+/** `max`: o limite de caracteres (vem da issue do Zod), para dizer quanto cabe. */
+export function messageFor(code: string, hint: string, max?: number): string {
   const field = hint.replace(/^dogs\[\d+\]\./, '');
+  if (code === 'field_too_long' && field === 'dogs') return 'Cadastre no máximo 10 cães.';
+  if (code === 'field_too_long' && max) return `Texto muito longo. Use até ${max} caracteres.`;
   return BY_FIELD[field]?.[code] ?? MESSAGES[code] ?? 'Confira este campo.';
 }

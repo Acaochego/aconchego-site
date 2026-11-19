@@ -165,6 +165,17 @@ export function hintOf(path: ReadonlyArray<PropertyKey>): string {
   return path.reduce<string>((out, part) => (typeof part === 'number' ? `${out}[${part}]` : out ? `${out}.${String(part)}` : String(part)), '');
 }
 
+/** Erros por campo (hint → mensagem para o tutor), com o limite quando o texto passa. */
+export function fieldErrorsOf(error: z.ZodError, messageFor: (code: string, hint: string, max?: number) => string): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const hint = hintOf(issue.path);
+    const max = 'maximum' in issue ? Number(issue.maximum) : undefined;
+    errors[hint] ??= messageFor(issue.message, hint, max);
+  }
+  return errors;
+}
+
 export function issuesOf(error: z.ZodError): PayloadIssue[] {
   return error.issues.map((issue) => ({ message: issue.message, hint: hintOf(issue.path) }));
 }
