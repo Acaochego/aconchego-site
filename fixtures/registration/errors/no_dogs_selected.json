@@ -1,0 +1,14 @@
+{
+  "rpc": "approve_registration_request",
+  "_comment": "Nenhum cão marcado na aprovação (D76).",
+  "args": {
+    "p_request_id": "6f1d2c3a-9b8e-4f7a-a1b2-c3d4e5f60002",
+    "p_request_dog_ids": []
+  },
+  "expected_error": {
+    "code": "P0001",
+    "message": "no_dogs_selected",
+    "hint": "p_request_dog_ids",
+    "details": null
+  }
+}

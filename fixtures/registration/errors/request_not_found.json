@@ -1,7 +1,10 @@
 {
   "rpc": "approve_registration_request",
   "args": {
-    "p_request_id": "00000000-0000-4000-8000-000000000000"
+    "p_request_id": "00000000-0000-4000-8000-000000000000",
+    "p_request_dog_ids": [
+      "6f1d2c3a-9b8e-4f7a-a1b2-c3d4e5f60101"
+    ]
   },
   "expected_error": {
     "code": "P0001",
