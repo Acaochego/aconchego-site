@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { TutorDraft } from '../../domain/types';
 import { messageFor } from '../../validation/messages';
-import { issuesOf, tutorSchema } from '../../validation/payload';
+import { fieldErrorsOf, tutorSchema } from '../../validation/payload';
 import { Field } from '../../ui/components';
 import { tutorPayload } from './serialize';
 
@@ -10,10 +10,7 @@ export type FieldErrors = Record<string, string>;
 
 export function validateTutor(tutor: TutorDraft): FieldErrors {
   const result = tutorSchema.safeParse({ invite_code: 'x', ...tutorPayload(tutor) });
-  if (result.success) return {};
-  const errors: FieldErrors = {};
-  for (const issue of issuesOf(result.error)) errors[issue.hint] ??= messageFor(issue.message, issue.hint);
-  return errors;
+  return result.success ? {} : fieldErrorsOf(result.error, messageFor);
 }
 
 /** Leva o foco ao primeiro campo com erro, na ordem da tela. */
