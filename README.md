@@ -18,6 +18,10 @@ Sem `.env.local`, o site roda em **modo demonstração** (sem rede). Links de ex
 
 Para falar com o Supabase, copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`). **O build falha com secret key** (`sb_secret_…`) ou chave JWT antiga.
 
+## Rascunho do formulário
+
+O que o tutor digita fica no `sessionStorage` **desta aba** (por link de convite): recarregar a página ou o celular descarregar a aba não perde nada. Some ao fechar a aba e é apagado no envio (WEB05); fotos não entram. A etapa vai para o histórico do navegador, então o "voltar" do celular volta uma etapa, e sair da página com dado preenchido pede confirmação.
+
 ## Publicar (WEB08)
 
 O site é uma página só: o servidor precisa devolver o `index.html` para qualquer caminho, senão o link `/cadastro?c=…` (que o tutor abre pelo WhatsApp) dá 404. No nginx da VPS:
