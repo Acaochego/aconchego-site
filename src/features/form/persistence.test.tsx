@@ -38,7 +38,7 @@ describe('o formulário não se perde (review do #2)', () => {
 
     first.unmount(); // recarregar na etapa 2
     open();
-    expect(await screen.findByText(/Etapa 2 de 3/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Seus cães' })).toBeInTheDocument();
 
     await act(async () => {
       window.history.back();

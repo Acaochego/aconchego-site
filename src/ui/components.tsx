@@ -38,6 +38,8 @@ export function Steps({ current }: { current: 0 | 1 | 2 }) {
 type FieldProps = {
   label: string;
   error?: string | null;
+  /** Texto de ajuda abaixo do campo (por exemplo, a idade calculada), lido junto com ele. */
+  hint?: string | null;
   multiline?: boolean;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & {
     value: string;
@@ -45,16 +47,18 @@ type FieldProps = {
   };
 
 /** Campo com rótulo em cima e erro embaixo (E1/Campo). O erro é ligado ao campo por aria. */
-export function Field({ label, error, multiline, value, onChange, id, ...rest }: FieldProps) {
+export function Field({ label, error, hint, multiline, value, onChange, id, ...rest }: FieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
   const common = {
     id: inputId,
     className: 'field__input',
     value,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? errorId : undefined,
+    'aria-describedby': describedBy,
   };
   return (
     <div className={`field ${error ? 'field--error' : ''}`}>
@@ -64,6 +68,7 @@ export function Field({ label, error, multiline, value, onChange, id, ...rest }:
       ) : (
         <input {...common} {...rest} onChange={(e) => onChange(e.target.value)} />
       )}
+      {hint && <p className="hint" id={hintId}>{hint}</p>}
       {error && <p className="field__error" id={errorId}>{error}</p>}
     </div>
   );

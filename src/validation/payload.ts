@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizeCpf } from './cpf';
+import { isNotFuture, isValidIsoDate } from './dates';
 import { normalizePhone } from './phone';
 
 // O payload de submit_registration (DTO, snake_case), espelho de docs/contracts/fields.md.
@@ -52,13 +53,108 @@ export function emergencyAllOrNothing(data: { emergency_contact_name?: string | 
 /** Só a parte do tutor (a etapa 1 valida antes de seguir para os cães). */
 export const tutorSchema = z.strictObject({ ...tutorShape, consent_accepted: z.boolean().optional() }).superRefine(emergencyAllOrNothing);
 
-/** Cães: o schema de cada cão entra na WEB03. */
+// ---------------------------------------------------------------------------
+// Cão (WEB03): fields.md › Cão. Sem `position`: o banco usa a ordem do array.
+// ---------------------------------------------------------------------------
+const yesNo = z.boolean({ error: 'invalid_boolean' }).nullish();
+const option = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: 'invalid_option' }).nullish();
+const pastDate = z
+  .string({ error: 'invalid_date' })
+  .refine(isValidIsoDate, { error: 'invalid_date' })
+  .refine((value) => !isValidIsoDate(value) || isNotFuture(value), { error: 'invalid_date' })
+  .nullish();
+
+const MIME_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' };
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+const PENDING_KEY = new RegExp(`^pending/${UUID}/${UUID}\\.(jpg|png|webp|heic)$`);
+
+/** Uma foto que já subiu para o R2 (WEB06): chave do link, nome, tipo e qual foto é. */
+const fileSchema = z
+  .strictObject({
+    storage_key: z.string({ error: 'required_field' }).regex(PENDING_KEY, { error: 'invalid_storage_key' }),
+    original_name: required(255),
+    mime_type: z.string({ error: 'invalid_mime_type' }),
+    file_type: z.enum(['DOG_PHOTO', 'VACCINATION_CARD'], { error: 'invalid_option' }),
+  })
+  .superRefine((file, ctx) => {
+    const extension = MIME_EXTENSIONS[file.mime_type];
+    if (!extension || !file.storage_key.endsWith(`.${extension}`)) {
+      ctx.addIssue({ code: 'custom', message: 'invalid_mime_type', path: ['mime_type'] });
+    }
+  });
+
+export const dogSchema = z
+  .strictObject({
+    dog_name: required(120),
+    dog_breed: optionalText(120),
+    dog_birth_date: pastDate,
+    dog_sex: option(['MALE', 'FEMALE'] as const),
+    dog_is_neutered: yesNo,
+    dog_size: option(['SMALL', 'MEDIUM', 'LARGE'] as const),
+    dog_energy_level: option(['LOW', 'MEDIUM', 'HIGH'] as const),
+    dog_sociability_dogs: optionalText(1000),
+    dog_sociability_people: optionalText(1000),
+    dog_incident_history: optionalText(1000),
+    dog_previously_boarded: yesNo,
+    dog_boarding_experience: optionalText(1000),
+    dog_sleeping_spot: optionalText(1000),
+    dog_separation_anxiety: yesNo,
+    dog_uses_repellent_collar: yesNo,
+    dog_flea_tick_product: optionalText(150),
+    dog_flea_tick_last_dose: pastDate,
+    dog_last_deworming: pastDate,
+    dog_health_conditions: optionalText(1000),
+    dog_continuous_medication: optionalText(500),
+    veterinarian_name: optionalText(150),
+    veterinarian_phone: optionalPhone,
+    diet_type: option(['DRY', 'WET', 'NATURAL', 'MIXED'] as const),
+    diet_brand: optionalText(150),
+    diet_meals_per_day: z
+      .number({ error: 'invalid_number' }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).max(10, { error: 'invalid_number' })
+      .nullish(),
+    diet_portion_per_meal: optionalText(80),
+    diet_restrictions: optionalText(1000),
+    diet_allows_treats: yesNo,
+    files: z.array(fileSchema).nullish(),
+  })
+  .superRefine((dog, ctx) => {
+    // Telefone do veterinário sem nome → required_field no nome (fields.md ²).
+    if (!blank(dog.veterinarian_phone) && blank(dog.veterinarian_name)) {
+      ctx.addIssue({ code: 'custom', message: 'required_field', path: ['veterinarian_name'] });
+    }
+    // Até 1 foto do cão e até 5 do cartão de vacina (D73): o erro aponta a que passou.
+    const seen = { DOG_PHOTO: 0, VACCINATION_CARD: 0 };
+    (dog.files ?? []).forEach((file, index) => {
+      seen[file.file_type] += 1;
+      const limit = file.file_type === 'DOG_PHOTO' ? 1 : 5;
+      if (seen[file.file_type] === limit + 1) {
+        ctx.addIssue({ code: 'custom', message: 'too_many_files', path: ['files', index, 'file_type'] });
+      }
+    });
+  });
+
 export const dogsSchema = z
-  .array(z.record(z.string(), z.unknown()), { error: 'dogs_required' })
+  .array(dogSchema, { error: 'dogs_required' })
   .min(1, { error: 'dogs_required' })
   .max(10, { error: 'field_too_long' });
 
-export const payloadSchema = z.strictObject({ ...tutorShape, dogs: dogsSchema }).superRefine(emergencyAllOrNothing);
+/** A mesma foto duas vezes no envio (P-13): o erro aponta a repetida. */
+function filesOnce(data: { dogs?: Array<{ files?: Array<{ storage_key: string }> | null }> }, ctx: z.RefinementCtx) {
+  const keys = new Set<string>();
+  (data.dogs ?? []).forEach((dog, i) =>
+    (dog.files ?? []).forEach((file, j) => {
+      if (keys.has(file.storage_key)) {
+        ctx.addIssue({ code: 'custom', message: 'file_already_registered', path: ['dogs', i, 'files', j, 'storage_key'] });
+      }
+      keys.add(file.storage_key);
+    }),
+  );
+}
+
+export const payloadSchema = z
+  .strictObject({ ...tutorShape, dogs: dogsSchema })
+  .superRefine(emergencyAllOrNothing)
+  .superRefine(filesOnce);
 
 export type RegistrationPayload = z.input<typeof payloadSchema>;
 
