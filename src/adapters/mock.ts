@@ -1,6 +1,6 @@
 import invites from '../../fixtures/registration/invites.json';
 import oneDogResponse from '../../fixtures/registration/submit/one-dog.response.json';
-import type { InviteCheck, InviteState, SubmitResult } from '../domain/types';
+import type { InviteCheck, InviteState, SubmitResult, UploadedPhoto } from '../domain/types';
 import type { RegistrationApi } from './api';
 import { ContractFailure } from './errors';
 
@@ -26,10 +26,17 @@ function stateOf(code: string): InviteState {
 /** `failNext`: o próximo envio falha com este código (ou com o erro inteiro, para apontar um campo). */
 type MockFailure = string | { message: string; hint: string | null };
 
-export function mockApi(options: { latencyMs?: number; failNext?: MockFailure } = {}): RegistrationApi & { failNext?: MockFailure } {
+const EXTENSION: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' };
+/** Pasta do link de demonstração no R2 simulado (o formato é o do contrato). */
+const DEMO_INVITE_ID = '0c9a7e52-3d1f-4b8a-9e6c-5f4d3c2b1a00';
+
+export function mockApi(
+  options: { latencyMs?: number; failNext?: MockFailure; failNextUpload?: MockFailure } = {},
+): RegistrationApi & { failNext?: MockFailure; failNextUpload?: MockFailure } {
   const wait = () => new Promise((resolve) => setTimeout(resolve, options.latencyMs ?? 300));
   const api = {
     failNext: options.failNext,
+    failNextUpload: options.failNextUpload,
     async checkInvite(code: string): Promise<InviteCheck> {
       await wait();
       const state = stateOf(code);
@@ -46,6 +53,15 @@ export function mockApi(options: { latencyMs?: number; failNext?: MockFailure } 
         requestId: oneDogResponse.request_id,
         dogs: oneDogResponse.dogs.map((dog) => ({ position: dog.position, requestDogId: dog.request_dog_id })),
       };
+    },
+    async uploadPhoto(_inviteCode: string, _photo: Blob, mimeType: string): Promise<UploadedPhoto> {
+      await wait();
+      if (api.failNextUpload) {
+        const failure = typeof api.failNextUpload === 'string' ? { message: api.failNextUpload, hint: null } : api.failNextUpload;
+        api.failNextUpload = undefined;
+        throw new ContractFailure({ code: 'P0001', ...failure });
+      }
+      return { storageKey: `pending/${DEMO_INVITE_ID}/${crypto.randomUUID()}.${EXTENSION[mimeType] ?? 'jpg'}`, mimeType };
     },
   };
   return api;

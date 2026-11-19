@@ -14,7 +14,7 @@ export function emptyDog(): DogDraft {
     boardingExperience: '', sleepingSpot: '', separationAnxiety: null, usesRepellentCollar: null, fleaTickProduct: '',
     fleaTickLastDose: '', lastDeworming: '', healthConditions: '', continuousMedication: '', veterinarianName: '',
     veterinarianPhone: '', dietType: null, dietBrand: '', dietMealsPerDay: '', dietPortionPerMeal: '', dietRestrictions: '',
-    dietAllowsTreats: null,
+    dietAllowsTreats: null, photos: [],
   };
 }
 

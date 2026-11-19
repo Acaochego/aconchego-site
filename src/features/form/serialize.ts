@@ -1,4 +1,4 @@
-import type { DogDraft, RegistrationDraft, TutorDraft } from '../../domain/types';
+import type { DogDraft, PhotoDraft, RegistrationDraft, TutorDraft } from '../../domain/types';
 import type { RegistrationPayload } from '../../validation/payload';
 
 /** '' ou só espaços → omitido (o contrato trata como ausente). */
@@ -35,6 +35,15 @@ const integer = (value: string): number | string | undefined => {
   return /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
 };
 
+/**
+ * As fotos que vão no envio, na ordem de `files[]`: a do cão primeiro, depois as do
+ * cartão. Só as que já subiram (com chave). O índice aqui é o `j` de dogs[i].files[j].
+ */
+export function sentPhotos(dog: DogDraft): PhotoDraft[] {
+  const uploaded = dog.photos.filter((photo) => photo.storageKey && photo.mimeType);
+  return [...uploaded.filter((p) => p.fileType === 'DOG_PHOTO'), ...uploaded.filter((p) => p.fileType === 'VACCINATION_CARD')];
+}
+
 /** Um cão do rascunho → item de `dogs[]`. Sem `position` e sem o id local. */
 export function dogPayload(dog: DogDraft) {
   const out: Record<string, unknown> = {
@@ -67,6 +76,15 @@ export function dogPayload(dog: DogDraft) {
     diet_portion_per_meal: text(dog.dietPortionPerMeal),
     diet_restrictions: text(dog.dietRestrictions),
     diet_allows_treats: yesNo(dog.dietAllowsTreats),
+    // Cão sem fotos vai sem `files` (D73).
+    files: sentPhotos(dog).length > 0
+      ? sentPhotos(dog).map((photo) => ({
+        storage_key: photo.storageKey,
+        original_name: photo.originalName.slice(0, 255) || 'foto',
+        mime_type: photo.mimeType,
+        file_type: photo.fileType,
+      }))
+      : undefined,
   };
   return Object.fromEntries(Object.entries(out).filter(([, value]) => value !== undefined));
 }

@@ -3,6 +3,8 @@ import { PRIVACY_PATH } from '../../site';
 
 const SIZE_LABEL = { SMALL: 'P', MEDIUM: 'M', LARGE: 'G' } as const;
 
+const photoCount = (n: number) => (n === 0 ? 'sem fotos' : n === 1 ? '1 foto' : `${n} fotos`);
+
 /** Uma linha "rótulo · valor" do resumo. */
 function Row({ label, value }: { label: string; value: string }) {
   return <div className="summary__row"><span>{label}</span><span>{value}</span></div>;
@@ -49,7 +51,7 @@ export function ReviewStep({
           <button className="button button--small" type="button" onClick={onEditDogs} disabled={sending}>Editar</button>
         </div>
         {dogs.map((dog) => (
-          <Row key={dog.localId} label={dog.name.trim()} value={[dog.breed.trim(), dog.size ? SIZE_LABEL[dog.size] : null].filter(Boolean).join(' · ') || '—'} />
+          <Row key={dog.localId} label={dog.name.trim()} value={[dog.breed.trim(), dog.size ? SIZE_LABEL[dog.size] : null, photoCount(dog.photos.length)].filter(Boolean).join(' · ')} />
         ))}
       </section>
 

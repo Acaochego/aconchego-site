@@ -1,4 +1,4 @@
-import type { InviteCheck, SubmitResult } from '../domain/types';
+import type { InviteCheck, SubmitResult, UploadedPhoto } from '../domain/types';
 import type { RegistrationPayload } from '../validation/payload';
 
 /**
@@ -9,6 +9,11 @@ import type { RegistrationPayload } from '../validation/payload';
 export interface RegistrationApi {
   /** Confere o link ao abrir o formulário (função registration-invite). */
   checkInvite(code: string): Promise<InviteCheck>;
-  /** Envia o formulário (função submit-registration). Envio real na WEB05. */
+  /** Envia o formulário (função submit-registration). */
   submit(payload: RegistrationPayload): Promise<SubmitResult>;
+  /**
+   * Sobe uma foto já preparada (WEB06): pede o link assinado (r2-upload-url, 10 min) e faz
+   * o PUT no R2. Cada chamada pede um link novo, então "tentar de novo" nunca usa um vencido.
+   */
+  uploadPhoto(inviteCode: string, photo: Blob, mimeType: string): Promise<UploadedPhoto>;
 }

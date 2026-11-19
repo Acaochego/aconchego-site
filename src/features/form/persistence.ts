@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { RegistrationDraft } from '../../domain/types';
-import { emptyDraft } from './draft';
+import { emptyDog, emptyDraft } from './draft';
 
 // O rascunho fica no sessionStorage DESTA aba (por link): recarregar a página ou o
 // navegador descarregar a aba ao trocar de app não perde o que o tutor digitou.
-// Some ao fechar a aba e no envio (WEB05). Não guarda fotos. Se o armazenamento
+// Some ao fechar a aba e no envio. Das fotos, guarda só a chave das que já subiram
+// (nunca o arquivo). Se o armazenamento
 // não estiver disponível (aba anônima, bloqueado), o formulário segue sem ele.
 const key = (inviteCode: string) => `aconchego:rascunho:${inviteCode}`;
 
@@ -13,7 +14,9 @@ export function loadDraft(inviteCode: string): RegistrationDraft | null {
     const raw = sessionStorage.getItem(key(inviteCode));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as RegistrationDraft;
-    return parsed && parsed.tutor && Array.isArray(parsed.dogs) ? { ...emptyDraft(), ...parsed } : null;
+    if (!parsed || !parsed.tutor || !Array.isArray(parsed.dogs)) return null;
+    // Rascunho de antes das fotos: cada cão ganha a lista vazia.
+    return { ...emptyDraft(), ...parsed, dogs: parsed.dogs.map((dog) => ({ ...emptyDog(), ...dog, photos: Array.isArray(dog.photos) ? dog.photos : [] })) };
   } catch {
     return null;
   }
@@ -21,7 +24,8 @@ export function loadDraft(inviteCode: string): RegistrationDraft | null {
 
 export function saveDraft(inviteCode: string, draft: RegistrationDraft): void {
   try {
-    sessionStorage.setItem(key(inviteCode), JSON.stringify(draft));
+    const dogs = draft.dogs.map((dog) => ({ ...dog, photos: dog.photos.filter((photo) => photo.storageKey) }));
+    sessionStorage.setItem(key(inviteCode), JSON.stringify({ ...draft, dogs }));
   } catch {
     // sem armazenamento: segue só em memória
   }

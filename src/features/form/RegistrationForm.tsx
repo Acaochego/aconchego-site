@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RegistrationApi } from '../../adapters/api';
 import { MAX_DOGS, type DogDraft, type RegistrationDraft } from '../../domain/types';
 import { LinkStatusScreen } from '../invite/LinkStatusScreen';
@@ -11,7 +11,8 @@ import { DogEditor, validateDog } from './DogEditor';
 import { DogsStep } from './DogsStep';
 import { emptyDog, emptyDraft } from './draft';
 import { clearDraft, isDirty, loadDraft, saveDraft, useLeaveWarning, useStepHistory } from './persistence';
-import { toPayload } from './serialize';
+import { sentPhotos, toPayload } from './serialize';
+import { usePhotoUploads, type Prepare } from '../photos/usePhotoUploads';
 import { TutorStep, type FieldErrors } from './TutorStep';
 
 type Editing = { index: number; dog: DogDraft; isNew: boolean; errors: FieldErrors };
@@ -29,7 +30,7 @@ type Submission =
  * erro do servidor. O "voltar" do navegador volta uma etapa (ou fecha o editor do cão), e
  * sair da página com dado preenchido pede confirmação. A 3ª etapa revisa, pede o aceite e envia.
  */
-export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api: RegistrationApi }) {
+export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: string; api: RegistrationApi; prepare?: Prepare }) {
   const { step, forward, back } = useStepHistory<0 | 1 | 2>(0);
   const [draft, setDraft] = useState<RegistrationDraft>(() => loadDraft(inviteCode) ?? emptyDraft());
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -42,9 +43,21 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
   const sendingRef = useRef(false);
   const finished = submission.kind === 'done' || submission.kind === 'closed';
 
+  const onInviteClosed = useCallback((state: 'invalid' | 'used' | 'expired') => {
+    clearDraft(inviteCode);
+    setSubmission({ kind: 'closed', state });
+  }, [inviteCode]);
+  const uploads = usePhotoUploads({ inviteCode, api, prepare, onInviteClosed });
+
+  /** O rascunho com a chave do R2 de cada foto que já subiu. */
+  const resolved = useMemo<RegistrationDraft>(
+    () => ({ ...draft, dogs: draft.dogs.map((dog) => ({ ...dog, photos: dog.photos.map(uploads.resolve) })) }),
+    [draft, uploads.resolve],
+  );
+
   useEffect(() => {
-    if (!finished) saveDraft(inviteCode, draft);
-  }, [inviteCode, draft, finished]);
+    if (!finished) saveDraft(inviteCode, resolved);
+  }, [inviteCode, resolved, finished]);
   useLeaveWarning(!finished && (isDirty(draft) || editing !== null || submission.kind === 'sending'));
 
   /** Envia uma vez: um toque a mais enquanto envia não chama de novo, e nunca há reenvio automático. */
@@ -55,10 +68,23 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
       document.getElementById('consent_accepted')?.focus();
       return;
     }
+    // Só envia com todas as fotos no R2: nunca uma solicitação sem a foto que o tutor anexou.
+    const pending = draft.dogs.flatMap((dog, dogIndex) => dog.photos.map((photo) => ({ dogIndex, status: uploads.statusOf(photo) })));
+    if (pending.some((p) => p.status.kind === 'preparing' || p.status.kind === 'uploading')) {
+      return setSubmission({ kind: 'failed', title: 'Espere as fotos terminarem de enviar.', detail: 'Assim que todas estiverem enviadas, toque em Enviar cadastro de novo.' });
+    }
+    const failedPhoto = pending.find((p) => p.status.kind === 'failed');
+    if (failedPhoto) {
+      const dog = draft.dogs[failedPhoto.dogIndex]!;
+      setSubmission({ kind: 'idle' });
+      setInvalidDogs(new Set([dog.localId]));
+      forward(1);
+      return openEditor({ index: failedPhoto.dogIndex, dog, isNew: false, errors: {} });
+    }
     sendingRef.current = true;
     setSubmission({ kind: 'sending' });
     try {
-      await api.submit(toPayload(draft, inviteCode));
+      await api.submit(toPayload(resolved, inviteCode));
       clearDraft(inviteCode);
       setSubmission({ kind: 'done', tutorName: draft.tutor.name, dogNames: draft.dogs.map((dog) => dog.name.trim()) });
     } catch (error) {
@@ -96,8 +122,16 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
         return openEditor({ index: failure.dogIndex, dog, isNew: false, errors: { [failure.field]: failure.message } });
       }
       case 'photo': {
-        const name = draft.dogs[failure.dogIndex]?.name.trim();
-        return setSubmission({ kind: 'failed', title: `Problema numa foto${name ? ` de ${name}` : ''}.`, detail: failure.message });
+        // O j de dogs[i].files[j] é a ordem do envio (sentPhotos): a foto volta a falhar e o
+        // editor do cão abre nela. "Tentar de novo" sobe outra vez, com chave nova.
+        const dog = resolved.dogs[failure.dogIndex];
+        const photo = dog ? sentPhotos(dog)[failure.fileIndex] : undefined;
+        if (!dog || !photo) return setSubmission({ kind: 'failed', title: 'Problema numa foto.', detail: failure.message });
+        uploads.markFailed(photo, failure.message);
+        setSubmission({ kind: 'idle' });
+        setInvalidDogs(new Set([dog.localId]));
+        forward(1);
+        return openEditor({ index: failure.dogIndex, dog: draft.dogs[failure.dogIndex]!, isNew: false, errors: {} });
       }
     }
   };
@@ -191,6 +225,7 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
           total={editing.isNew ? draft.dogs.length + 1 : draft.dogs.length}
           previousVet={previousVet(editing.index)}
           initialErrors={editing.errors}
+          uploads={uploads}
           onSave={save}
           onRemove={editing.isNew ? null : remove}
           onCancel={closeEditor}
@@ -209,7 +244,7 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
       )}
       {step === 2 && (
         <ReviewStep
-          draft={draft}
+          draft={resolved}
           consentError={consentError}
           failure={submission.kind === 'failed' ? submission : null}
           sending={submission.kind === 'sending'}

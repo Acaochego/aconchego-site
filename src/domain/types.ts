@@ -65,6 +65,8 @@ export type DogDraft = {
   dietPortionPerMeal: string;
   dietRestrictions: string;
   dietAllowsTreats: YesNo;
+  /** Fotos opcionais (D73): até 1 de perfil e até 5 do cartão de vacina. */
+  photos: PhotoDraft[];
 };
 
 export type RegistrationDraft = {
@@ -76,3 +78,28 @@ export type RegistrationDraft = {
 export type SubmitResult = { requestId: string; dogs: Array<{ position: number; requestDogId: string }> };
 
 export const MAX_DOGS = 10;
+
+/** Foto de perfil (vira a principal na aprovação) ou do cartão de vacina (nunca é a principal). */
+export type PhotoType = 'DOG_PHOTO' | 'VACCINATION_CARD';
+
+/**
+ * Uma foto do cão no rascunho. A chave no R2 só existe depois do envio da foto; o
+ * estado do envio (enviando, falhou…) fica fora do rascunho, no controle das fotos.
+ */
+export type PhotoDraft = {
+  localId: string;
+  fileType: PhotoType;
+  /** Nome do arquivo escolhido (vai como original_name, até 255). */
+  originalName: string;
+  /** Preenchidos quando a foto subiu: a chave pending/{link}/{uuid}.{ext} e o tipo enviado. */
+  storageKey: string | null;
+  mimeType: string | null;
+};
+
+export const MAX_DOG_PHOTOS = 1;
+export const MAX_CARD_PHOTOS = 5;
+/** Limite do contrato depois da preparação (file_too_large). */
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+/** O que a função r2-upload-url devolve, já sem o formato do DTO. */
+export type UploadedPhoto = { storageKey: string; mimeType: string };
