@@ -10,6 +10,14 @@ const MESSAGES: Record<string, string> = {
   invalid_boolean: 'Responda sim ou não.',
   consent_required: 'É preciso aceitar a Política de Privacidade para enviar.',
   dogs_required: 'Cadastre pelo menos um cão.',
+  // Fotos (WEB06) e link (D72): registration.md › Códigos.
+  too_many_files: 'Só 1 foto do cão e até 5 fotos do cartão de vacina.',
+  invalid_storage_key: 'Falha ao enviar a foto. Tente de novo.',
+  invalid_mime_type: 'Formato de imagem não aceito.',
+  file_too_large: 'A foto passa de 5 MB.',
+  file_not_uploaded: 'Uma foto não terminou de enviar. Tente de novo.',
+  file_already_registered: 'A mesma foto foi anexada duas vezes.',
+  rate_limited: 'Muitas fotos enviadas. Aguarde alguns minutos e tente de novo.',
 };
 
 /** Alguns campos têm um texto mais específico. */

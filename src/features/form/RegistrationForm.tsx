@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RegistrationApi } from '../../adapters/api';
 import { MAX_DOGS, type DogDraft, type RegistrationDraft } from '../../domain/types';
 import { LinkStatusScreen } from '../invite/LinkStatusScreen';
-import { submitFailureOf } from '../submit/outcome';
+import { submitFailureOf, type SubmitFailure } from '../submit/outcome';
 import { ReviewStep } from '../submit/ReviewStep';
 import { SuccessScreen } from '../submit/SuccessScreen';
 import { messageFor } from '../../validation/messages';
@@ -37,6 +37,8 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
   const [invalidDogs, setInvalidDogs] = useState<Set<string>>(new Set());
   const [submission, setSubmission] = useState<Submission>({ kind: 'idle' });
   const [consentError, setConsentError] = useState<string | null>(null);
+  /** Erros do servidor nos campos do tutor; somem quando o tutor edita. */
+  const [tutorServerErrors, setTutorServerErrors] = useState<FieldErrors>({});
   const sendingRef = useRef(false);
   const finished = submission.kind === 'done' || submission.kind === 'closed';
 
@@ -60,15 +62,43 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
       clearDraft(inviteCode);
       setSubmission({ kind: 'done', tutorName: draft.tutor.name, dogNames: draft.dogs.map((dog) => dog.name.trim()) });
     } catch (error) {
-      const failure = submitFailureOf(error);
-      if (failure.kind === 'link') {
-        clearDraft(inviteCode);
-        setSubmission({ kind: 'closed', state: failure.state });
-      } else {
-        setSubmission({ kind: 'failed', title: failure.title, detail: failure.detail });
-      }
+      showFailure(submitFailureOf(error));
     } finally {
       sendingRef.current = false;
+    }
+  };
+
+  /** Leva o tutor ao lugar do erro, com o formulário preservado (o link continua aberto). */
+  const showFailure = (failure: SubmitFailure) => {
+    switch (failure.kind) {
+      case 'link':
+        clearDraft(inviteCode);
+        return setSubmission({ kind: 'closed', state: failure.state });
+      case 'notice':
+        return setSubmission({ kind: 'failed', title: failure.title, detail: failure.detail });
+      case 'consent':
+        setSubmission({ kind: 'idle' });
+        return setConsentError(failure.message);
+      case 'tutor':
+        setSubmission({ kind: 'idle' });
+        setTutorServerErrors({ [failure.field]: failure.message });
+        return forward(0);
+      case 'dogs':
+        setSubmission({ kind: 'idle' });
+        setDogsError(failure.message);
+        return forward(1);
+      case 'dog': {
+        const dog = draft.dogs[failure.dogIndex];
+        if (!dog) return setSubmission({ kind: 'failed', title: 'Não conseguimos enviar agora.', detail: failure.message });
+        setSubmission({ kind: 'idle' });
+        setInvalidDogs(new Set([dog.localId]));
+        forward(1);
+        return openEditor({ index: failure.dogIndex, dog, isNew: false, errors: { [failure.field]: failure.message } });
+      }
+      case 'photo': {
+        const name = draft.dogs[failure.dogIndex]?.name.trim();
+        return setSubmission({ kind: 'failed', title: `Problema numa foto${name ? ` de ${name}` : ''}.`, detail: failure.message });
+      }
     }
   };
 
@@ -143,7 +173,15 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
     <>
       <Steps current={step} />
       {step === 0 && (
-        <TutorStep tutor={draft.tutor} onChange={(tutor) => setDraft((d) => ({ ...d, tutor }))} onNext={() => forward(1)} />
+        <TutorStep
+          tutor={draft.tutor}
+          serverErrors={tutorServerErrors}
+          onChange={(tutor) => {
+            setDraft((d) => ({ ...d, tutor }));
+            setTutorServerErrors({});
+          }}
+          onNext={() => forward(1)}
+        />
       )}
       {step === 1 && editing && (
         <DogEditor

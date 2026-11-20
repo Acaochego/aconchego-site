@@ -23,7 +23,10 @@ function stateOf(code: string): InviteState {
   return ({ open: 'open', used: 'used', expired: 'expired', revoked: 'invalid' } as Record<string, InviteState>)[fixture.state] ?? 'invalid';
 }
 
-export function mockApi(options: { latencyMs?: number; failNext?: string } = {}): RegistrationApi & { failNext?: string } {
+/** `failNext`: o próximo envio falha com este código (ou com o erro inteiro, para apontar um campo). */
+type MockFailure = string | { message: string; hint: string | null };
+
+export function mockApi(options: { latencyMs?: number; failNext?: MockFailure } = {}): RegistrationApi & { failNext?: MockFailure } {
   const wait = () => new Promise((resolve) => setTimeout(resolve, options.latencyMs ?? 300));
   const api = {
     failNext: options.failNext,
@@ -35,9 +38,9 @@ export function mockApi(options: { latencyMs?: number; failNext?: string } = {})
     async submit(): Promise<SubmitResult> {
       await wait();
       if (api.failNext) {
-        const message = api.failNext;
+        const failure = typeof api.failNext === 'string' ? { message: api.failNext, hint: null } : api.failNext;
         api.failNext = undefined;
-        throw new ContractFailure({ code: 'P0001', message, hint: null });
+        throw new ContractFailure({ code: 'P0001', ...failure });
       }
       return {
         requestId: oneDogResponse.request_id,
