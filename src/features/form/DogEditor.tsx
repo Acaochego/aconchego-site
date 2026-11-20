@@ -4,6 +4,8 @@ import { ageFrom, todayInSaoPaulo } from '../../validation/dates';
 import { messageFor } from '../../validation/messages';
 import { dogSchema, issuesOf } from '../../validation/payload';
 import { Choice, Field } from '../../ui/components';
+import { PhotoFields } from '../photos/PhotoFields';
+import type { PhotoUploads } from '../photos/usePhotoUploads';
 import { dogPayload } from './serialize';
 import { focusFirstError, type FieldErrors } from './TutorStep';
 
@@ -28,11 +30,11 @@ const ORDER = ['dog_name', 'dog_breed', 'dog_birth_date', 'dog_flea_tick_product
   'dog_boarding_experience', 'dog_sleeping_spot'];
 
 /**
- * W04 · Cão — dados e anamnese. As fotos entram na WEB06. Salvar confere o cão;
+ * W04 · Cão — dados, fotos e anamnese. As fotos sobem assim que escolhidas. Salvar confere o cão;
  * cancelar (Voltar) descarta só as mudanças deste cão.
  */
 export function DogEditor({
-  dog: initial, index, total, previousVet, initialErrors = {}, onSave, onRemove, onCancel,
+  dog: initial, index, total, previousVet, initialErrors = {}, uploads, onSave, onRemove, onCancel,
 }: {
   dog: DogDraft;
   index: number;
@@ -40,6 +42,7 @@ export function DogEditor({
   /** Veterinário do cão anterior, para o atalho "usar o mesmo" (o payload leva em cada cão). */
   previousVet: { name: string; phone: string } | null;
   initialErrors?: FieldErrors;
+  uploads: PhotoUploads;
   onSave: (dog: DogDraft) => void;
   onRemove: (() => void) | null;
   onCancel: () => void;
@@ -86,6 +89,8 @@ export function DogEditor({
       <Choice label="Sexo" value={dog.sex} options={SEX} onChange={(sex) => update({ sex })} />
       <Choice label="É castrado(a)?" value={dog.isNeutered} options={YES_NO} onChange={(isNeutered) => update({ isNeutered })} />
       <Choice label="Porte" value={dog.size} options={SIZE} onChange={(size) => update({ size })} />
+
+      <PhotoFields photos={dog.photos} uploads={uploads} onChange={(photos) => update({ photos })} />
 
       <h2 className="section-title">Saúde</h2>
       <Choice label="Usa coleira repelente?" value={dog.usesRepellentCollar} options={YES_NO} onChange={(usesRepellentCollar) => update({ usesRepellentCollar })} />

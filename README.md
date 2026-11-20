@@ -26,7 +26,13 @@ O texto fica em `src/features/privacy/privacyText.ts`. Enquanto `PRIVACY_REVIEWE
 
 ## Rascunho do formulário
 
-O que o tutor digita fica no `sessionStorage` **desta aba** (por link de convite): recarregar a página ou o celular descarregar a aba não perde nada. Some ao fechar a aba e é apagado no envio (WEB05); fotos não entram. A etapa vai para o histórico do navegador, então o "voltar" do celular volta uma etapa, e sair da página com dado preenchido pede confirmação.
+O que o tutor digita fica no `sessionStorage` **desta aba** (por link de convite): recarregar a página ou o celular descarregar a aba não perde nada. Some ao fechar a aba e é apagado no envio. Das fotos, guarda só a chave no R2 das que já subiram, nunca o arquivo. A etapa vai para o histórico do navegador, então o "voltar" do celular volta uma etapa, e sair da página com dado preenchido pede confirmação.
+
+## Fotos (WEB06)
+
+Opcionais, por cão: até 1 foto do cão e até 5 do cartão de vacina. Cada uma sobe assim que é escolhida: o site reduz (lado maior até 1600 px, JPEG 0,8), pede o link assinado à função `r2-upload-url` e faz o `PUT` direto no R2. O formulário só é enviado quando todas subiram. HEIC que o navegador não consegue abrir vai como HEIC, se couber em 5 MB.
+
+O `PUT` sai do navegador, então o bucket precisa de **CORS** para o domínio do site: o `aconchego-dev-files` aceita `http://localhost:5173`; o de prod é configurado na WEB08 (`docs/storage-r2.md` › CORS, no repo do app).
 
 ## Publicar (WEB08)
 

@@ -63,3 +63,14 @@ a.button { display: block; text-align: center; text-decoration: none; }
 .summary__row span:first-child { color: var(--text-secondary); }
 .summary__row span:last-child { text-align: right; overflow-wrap: anywhere; }
 .status__icon--ok { background: var(--state-ok-soft); color: var(--state-ok); font-weight: 800; }
+
+label.button { display: block; text-align: center; cursor: pointer; }
+label.button--small { display: inline-block; }
+.photos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.photo { display: flex; align-items: center; gap: 12px; background: var(--bg-surface); border-radius: var(--radius-card); padding: 10px; flex-wrap: wrap; }
+.photo--failed { outline: 1.5px solid var(--state-danger); }
+.photo__thumb { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; background: var(--bg-muted); }
+.photo__thumb--empty { display: grid; place-items: center; font-size: 22px; }
+.photo__info { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 2px; }
+.photo__name { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.photo__actions { display: flex; gap: 6px; flex-wrap: wrap; }
