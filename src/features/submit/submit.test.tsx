@@ -179,6 +179,30 @@ describe('erros do envio real (WEB05)', () => {
     expect(screen.getByLabelText('Raça')).toHaveFocus();
   });
 
+  it('texto longo no comportamento aparece no campo, na validação e na resposta do servidor', async () => {
+    const user = userEvent.setup();
+    const api = mockApi({ latencyMs: 0, failNext: { message: 'field_too_long', hint: 'dogs[0].dog_sleeping_spot' } });
+    render(<App api={api} search="?c=demo-aberto" />);
+    await user.type(await screen.findByLabelText('Nome completo *'), 'Mariana Souza');
+    await user.type(screen.getByLabelText('Telefone (WhatsApp) *'), '61998765432');
+    await user.click(screen.getByRole('button', { name: 'Continuar · cães' }));
+    await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
+    await user.type(screen.getByLabelText('Nome do cão *'), 'Thor');
+    const sociability = screen.getByLabelText('É sociável com outros cães?');
+    await user.click(sociability);
+    await user.paste('a'.repeat(1001));
+    await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
+    expect(sociability).toHaveAccessibleDescription(/Texto muito longo/);
+    expect(sociability).toHaveFocus();
+
+    await user.clear(sociability);
+    await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar · revisar e enviar' }));
+    await user.click(consent());
+    await user.click(sendButton());
+    expect(await screen.findByLabelText('Onde costuma dormir?')).toHaveAccessibleDescription(/Texto muito longo/);
+  });
+
   it('resposta perdida: avisa, não reenvia sozinho, e o reenvio mostra que o link já foi usado', async () => {
     const user = userEvent.setup();
     const api = mockApi({ latencyMs: 0 });

@@ -26,7 +26,8 @@ export function validateDog(dog: DogDraft): FieldErrors {
 
 const ORDER = ['dog_name', 'dog_breed', 'dog_birth_date', 'dog_flea_tick_product', 'dog_flea_tick_last_dose', 'dog_last_deworming',
   'dog_health_conditions', 'dog_continuous_medication', 'veterinarian_name', 'veterinarian_phone', 'diet_brand', 'diet_meals_per_day',
-  'diet_portion_per_meal', 'diet_restrictions'];
+  'diet_portion_per_meal', 'diet_restrictions', 'dog_sociability_dogs', 'dog_sociability_people', 'dog_incident_history',
+  'dog_boarding_experience', 'dog_sleeping_spot'];
 
 /**
  * W04 · Cão — dados, fotos e anamnese. As fotos sobem assim que escolhidas. Salvar confere o cão;
@@ -122,14 +123,14 @@ export function DogEditor({
 
       <h2 className="section-title">Comportamento</h2>
       <Choice label="Nível de energia" value={dog.energyLevel} options={ENERGY} onChange={(energyLevel) => update({ energyLevel })} />
-      <Field id="dog_sociability_dogs" label="É sociável com outros cães?" multiline value={dog.sociabilityDogs} onChange={text('sociabilityDogs')} />
-      <Field id="dog_sociability_people" label="E com pessoas (adultos e crianças)?" multiline value={dog.sociabilityPeople} onChange={text('sociabilityPeople')} />
-      <Field id="dog_incident_history" label="Histórico de brigas, agressividade ou fugas?" multiline value={dog.incidentHistory} onChange={text('incidentHistory')} />
+      <Field id="dog_sociability_dogs" label="É sociável com outros cães?" multiline value={dog.sociabilityDogs} onChange={text('sociabilityDogs')} error={errors.dog_sociability_dogs} />
+      <Field id="dog_sociability_people" label="E com pessoas (adultos e crianças)?" multiline value={dog.sociabilityPeople} onChange={text('sociabilityPeople')} error={errors.dog_sociability_people} />
+      <Field id="dog_incident_history" label="Histórico de brigas, agressividade ou fugas?" multiline value={dog.incidentHistory} onChange={text('incidentHistory')} error={errors.dog_incident_history} />
       <Choice label="Já ficou em hotel, creche ou com cuidador?" value={dog.previouslyBoarded} options={YES_NO} onChange={(previouslyBoarded) => update({ previouslyBoarded })} />
       {dog.previouslyBoarded === true && (
-        <Field id="dog_boarding_experience" label="Como foi a experiência?" multiline value={dog.boardingExperience} onChange={text('boardingExperience')} />
+        <Field id="dog_boarding_experience" label="Como foi a experiência?" multiline value={dog.boardingExperience} onChange={text('boardingExperience')} error={errors.dog_boarding_experience} />
       )}
-      <Field id="dog_sleeping_spot" label="Onde costuma dormir?" value={dog.sleepingSpot} onChange={text('sleepingSpot')} />
+      <Field id="dog_sleeping_spot" label="Onde costuma dormir?" value={dog.sleepingSpot} onChange={text('sleepingSpot')} error={errors.dog_sleeping_spot} />
       <Choice label="Tem ansiedade de separação?" value={dog.separationAnxiety} options={YES_NO} onChange={(separationAnxiety) => update({ separationAnxiety })} />
 
       <button className="button" type="submit">Salvar cão</button>
