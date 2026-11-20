@@ -1,5 +1,5 @@
 import { MAX_PHOTO_BYTES } from '../../domain/types';
-import { fitWithin, PhotoProblem, preparePhoto, type ImageTools } from './prepare';
+import { decodeImage, fitWithin, PhotoProblem, preparePhoto, type ImageTools } from './prepare';
 
 const file = (name: string, type: string, size = 1000) => new File([new Uint8Array(size)], name, { type });
 
@@ -61,5 +61,26 @@ describe('preparação da foto (WEB06)', () => {
 
   it('acima de 5 MB depois da preparação: file_too_large', async () => {
     expect(await problemOf(preparePhoto(file('x.jpg', 'image/jpeg'), tools({ jpegBytes: MAX_PHOTO_BYTES + 1 }).fake))).toBe('file_too_large');
+  });
+
+  it('navegador que recusa a opção de orientação ainda lê a foto', async () => {
+    const fakeBitmap = { width: 800, height: 600, close: vi.fn() } as unknown as ImageBitmap;
+    const bitmap = vi.fn(async (_file: Blob, options?: ImageBitmapOptions) => {
+      if (options) throw new TypeError('opção não suportada');
+      return fakeBitmap;
+    });
+    const image = vi.fn();
+    const decoded = await decodeImage(new Blob(), bitmap, image);
+    expect(decoded.width).toBe(800);
+    expect(bitmap).toHaveBeenCalledTimes(2);
+    expect(image).not.toHaveBeenCalled();
+  });
+
+  it('sem createImageBitmap, lê pelo <img>', async () => {
+    const image = vi.fn(async () => ({ width: 10, height: 20, source: {} as CanvasImageSource }));
+    expect((await decodeImage(new Blob(), undefined, image)).height).toBe(20);
+    const failing = vi.fn(async () => { throw new TypeError('não suportado'); });
+    expect((await decodeImage(new Blob(), failing, image)).width).toBe(10);
+    expect(failing).toHaveBeenCalledTimes(2);
   });
 });

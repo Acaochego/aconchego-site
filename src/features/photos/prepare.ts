@@ -39,11 +39,44 @@ export type ImageTools = {
   toJpeg(source: CanvasImageSource, width: number, height: number, quality: number): Promise<Blob>;
 };
 
+type Decoded = Awaited<ReturnType<ImageTools['decode']>>;
+
+const fromBitmap = (bitmap: ImageBitmap): Decoded =>
+  ({ width: bitmap.width, height: bitmap.height, source: bitmap, close: () => bitmap.close() });
+
+/** Pelo `<img>`: os navegadores atuais já aplicam a orientação da câmera (EXIF). */
+async function decodeWithImage(file: Blob): Promise<Decoded> {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.src = url;
+  try {
+    await image.decode();
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+  return { width: image.naturalWidth, height: image.naturalHeight, source: image, close: () => URL.revokeObjectURL(url) };
+}
+
+/**
+ * Três tentativas, da melhor para a mais compatível: `createImageBitmap` com a orientação
+ * da câmera; sem opções (navegadores que recusam o objeto de opções, como Safari antigo);
+ * e pelo `<img>`. Só se as três falharem a imagem é tratada como ilegível.
+ */
+export async function decodeImage(
+  file: Blob,
+  bitmap: ((file: Blob, options?: ImageBitmapOptions) => Promise<ImageBitmap>) | undefined = globalThis.createImageBitmap,
+  image: (file: Blob) => Promise<Decoded> = decodeWithImage,
+): Promise<Decoded> {
+  if (bitmap) {
+    try { return fromBitmap(await bitmap(file, { imageOrientation: 'from-image' })); } catch { /* tenta o próximo */ }
+    try { return fromBitmap(await bitmap(file)); } catch { /* tenta o próximo */ }
+  }
+  return image(file);
+}
+
 export const browserTools: ImageTools = {
-  async decode(file) {
-    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    return { width: bitmap.width, height: bitmap.height, source: bitmap, close: () => bitmap.close() };
-  },
+  decode: (file) => decodeImage(file),
   async toJpeg(source, width, height, quality) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
