@@ -1,20 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RegistrationApi } from '../../adapters/api';
 import { MAX_DOGS, type DogDraft, type RegistrationDraft } from '../../domain/types';
+import { LinkStatusScreen } from '../invite/LinkStatusScreen';
+import { submitFailureOf } from '../submit/outcome';
+import { ReviewStep } from '../submit/ReviewStep';
+import { SuccessScreen } from '../submit/SuccessScreen';
+import { messageFor } from '../../validation/messages';
 import { Steps } from '../../ui/components';
 import { DogEditor, validateDog } from './DogEditor';
 import { DogsStep } from './DogsStep';
 import { emptyDog, emptyDraft } from './draft';
-import { isDirty, loadDraft, saveDraft, useLeaveWarning, useStepHistory } from './persistence';
+import { clearDraft, isDirty, loadDraft, saveDraft, useLeaveWarning, useStepHistory } from './persistence';
+import { toPayload } from './serialize';
 import { TutorStep, type FieldErrors } from './TutorStep';
 
 type Editing = { index: number; dog: DogDraft; isNew: boolean; errors: FieldErrors };
+
+type Submission =
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'failed'; title: string; detail: string }
+  | { kind: 'done'; tutorName: string; dogNames: string[] }
+  | { kind: 'closed'; state: 'invalid' | 'used' | 'expired' };
 
 /**
  * O formulário em três etapas (Tutor · Cães · Enviar). O rascunho fica num estado só, e
  * também na aba (sessionStorage): nada se perde ao voltar, avançar, recarregar ou receber
  * erro do servidor. O "voltar" do navegador volta uma etapa (ou fecha o editor do cão), e
- * sair da página com dado preenchido pede confirmação. WEB04/WEB05: revisar e enviar.
+ * sair da página com dado preenchido pede confirmação. A 3ª etapa revisa, pede o aceite e envia.
  */
 export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api: RegistrationApi }) {
   const { step, forward, back } = useStepHistory<0 | 1 | 2>(0);
@@ -22,10 +35,42 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
   const [editing, setEditing] = useState<Editing | null>(null);
   const [dogsError, setDogsError] = useState<string | null>(null);
   const [invalidDogs, setInvalidDogs] = useState<Set<string>>(new Set());
-  void api;
+  const [submission, setSubmission] = useState<Submission>({ kind: 'idle' });
+  const [consentError, setConsentError] = useState<string | null>(null);
+  const sendingRef = useRef(false);
+  const finished = submission.kind === 'done' || submission.kind === 'closed';
 
-  useEffect(() => saveDraft(inviteCode, draft), [inviteCode, draft]);
-  useLeaveWarning(isDirty(draft) || editing !== null);
+  useEffect(() => {
+    if (!finished) saveDraft(inviteCode, draft);
+  }, [inviteCode, draft, finished]);
+  useLeaveWarning(!finished && (isDirty(draft) || editing !== null || submission.kind === 'sending'));
+
+  /** Envia uma vez: um toque a mais enquanto envia não chama de novo, e nunca há reenvio automático. */
+  const send = async () => {
+    if (sendingRef.current) return;
+    if (!draft.consentAccepted) {
+      setConsentError(messageFor('consent_required', 'consent_accepted'));
+      document.getElementById('consent_accepted')?.focus();
+      return;
+    }
+    sendingRef.current = true;
+    setSubmission({ kind: 'sending' });
+    try {
+      await api.submit(toPayload(draft, inviteCode));
+      clearDraft(inviteCode);
+      setSubmission({ kind: 'done', tutorName: draft.tutor.name, dogNames: draft.dogs.map((dog) => dog.name.trim()) });
+    } catch (error) {
+      const failure = submitFailureOf(error);
+      if (failure.kind === 'link') {
+        clearDraft(inviteCode);
+        setSubmission({ kind: 'closed', state: failure.state });
+      } else {
+        setSubmission({ kind: 'failed', title: failure.title, detail: failure.detail });
+      }
+    } finally {
+      sendingRef.current = false;
+    }
+  };
 
   // O editor do cão também é uma entrada no histórico: o "voltar" do celular fecha o
   // editor (sem salvar, como "Voltar sem salvar") e não sai da etapa.
@@ -91,6 +136,9 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
     return before ? { name: before.veterinarianName, phone: before.veterinarianPhone } : null;
   };
 
+  if (submission.kind === 'done') return <SuccessScreen tutorName={submission.tutorName} dogNames={submission.dogNames} />;
+  if (submission.kind === 'closed') return <LinkStatusScreen state={submission.state} />;
+
   return (
     <>
       <Steps current={step} />
@@ -122,10 +170,19 @@ export function RegistrationForm({ inviteCode, api }: { inviteCode: string; api:
         />
       )}
       {step === 2 && (
-        <main className="content">
-          <p className="hint">Revisar e enviar · em construção (WEB04/WEB05).</p>
-          <button className="button button--link" type="button" onClick={back}>Voltar</button>
-        </main>
+        <ReviewStep
+          draft={draft}
+          consentError={consentError}
+          failure={submission.kind === 'failed' ? submission : null}
+          sending={submission.kind === 'sending'}
+          onConsentChange={(consentAccepted) => {
+            setDraft((d) => ({ ...d, consentAccepted }));
+            if (consentAccepted) setConsentError(null);
+          }}
+          onEditTutor={() => forward(0)}
+          onEditDogs={() => forward(1)}
+          onSubmit={send}
+        />
       )}
     </>
   );
