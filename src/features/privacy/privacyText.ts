@@ -3,7 +3,7 @@
 // fora do Brasil), por quanto tempo e como pedir a exclusão.
 
 /** Vira true quando a Duda aprovar o texto. Até lá, a página mostra que é rascunho. */
-export const PRIVACY_REVIEWED = false;
+export const PRIVACY_REVIEWED = true;
 
 export const PRIVACY_UPDATED_AT = '03/12/2026';
 
