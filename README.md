@@ -36,7 +36,25 @@ O `PUT` sai do navegador, então o bucket precisa de **CORS** para o domínio do
 
 ## Publicar (WEB08)
 
-O site é uma página só: o servidor precisa devolver o `index.html` para qualquer caminho, senão o link `/cadastro?c=…` (que o tutor abre pelo WhatsApp) dá 404. No nginx da VPS:
+O site é uma página só: o servidor precisa devolver o `index.html` para qualquer caminho, senão o link `/cadastro?c=…` (que o tutor abre pelo WhatsApp) dá 404.
+
+### Na Vercel
+
+O `vercel.json` já faz isso (`rewrites`) e põe os cabeçalhos de segurança. Ao importar o repo:
+
+1. Framework: Vite (já vem do `vercel.json`). Build `npm run build`, saída `dist`.
+2. **Environment Variables**, no ambiente **Production**:
+   - `VITE_SUPABASE_URL`: a URL do projeto `aconchego-prod`;
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: a publishable key do prod (`sb_publishable_…`, nunca a secret);
+   - `VITE_HOTEL_WHATSAPP`: o WhatsApp do hotel, só dígitos com 55 e DDD.
+
+   Sem as duas primeiras, o deploy de produção **falha** de propósito, em vez de publicar o modo demonstração. Os previews sem variáveis rodam em demonstração.
+3. Com o domínio no ar, em outros lugares:
+   - CORS do bucket `aconchego-prod-files` (`docs/storage-r2.md` › CORS, no repo do app);
+   - `REGISTRATION_SITE_URL` no `config/Prod.xcconfig` do app, para os links de convite;
+   - a URL de privacidade (`/privacidade`) e a de suporte no App Store Connect.
+
+### Numa VPS (nginx)
 
 ```nginx
 location / {
