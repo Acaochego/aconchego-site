@@ -5,7 +5,7 @@
 /** Vira true quando a Duda aprovar o texto. Até lá, a página mostra que é rascunho. */
 export const PRIVACY_REVIEWED = false;
 
-export const PRIVACY_UPDATED_AT = '19/11/2026';
+export const PRIVACY_UPDATED_AT = '03/12/2026';
 
 export const PRIVACY_SECTIONS: ReadonlyArray<{ title: string; paragraphs: readonly string[] }> = [
   {
@@ -37,9 +37,18 @@ export const PRIVACY_SECTIONS: ReadonlyArray<{ title: string; paragraphs: readon
     ],
   },
   {
+    title: 'O app da equipe',
+    paragraphs: [
+      'O app Aconchego, na App Store, é usado só pela equipe do hotel. Não tem cadastro aberto: cada conta é criada pelo hotel.',
+      'Da equipe, o app guarda o nome, o e-mail de acesso e a função (administração ou equipe). Pelo app, a equipe consulta e atualiza os dados dos tutores e dos cães descritos acima, inclusive as fotos.',
+      'O app não tem anúncios, não rastreia quem o usa e não compartilha dados com terceiros.',
+    ],
+  },
+  {
     title: 'Como pedir a exclusão',
     paragraphs: [
       'Peça ao Aconchego Pet Hotel pelo WhatsApp. A equipe apaga os seus dados e os dos seus cães, e as cópias de segurança expiram em até 30 dias.',
+      'Quem é da equipe pede ao hotel para apagar a própria conta do app.',
     ],
   },
 ];

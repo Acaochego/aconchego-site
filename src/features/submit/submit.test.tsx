@@ -123,7 +123,7 @@ describe('telas do link e privacidade (WEB04)', () => {
     expect(screen.getByRole('link', { name: 'Falar com o hotel pelo WhatsApp' })).toHaveAttribute('href', 'https://wa.me/5561999998888');
   });
 
-  it('/privacidade fala das fotos fora do Brasil, dos prazos e de como pedir a exclusão', async () => {
+  it('/privacidade fala das fotos fora do Brasil, dos prazos, de como pedir a exclusão e do app da equipe', async () => {
     render(<App api={mockApi({ latencyMs: 0 })} path="/privacidade" search="" />);
     expect(screen.getByRole('heading', { name: 'Política de privacidade' })).toBeInTheDocument();
     const text = document.body.textContent ?? '';
@@ -132,7 +132,10 @@ describe('telas do link e privacidade (WEB04)', () => {
     expect(text).toMatch(/recusado, os dados e as fotos são apagados no momento da recusa/);
     expect(text).toMatch(/Peça ao Aconchego Pet Hotel pelo WhatsApp/);
     expect(text).toMatch(/30 dias/);
-    expect(PRIVACY_SECTIONS.length).toBe(5);
+    // App da equipe na loja (APP15): a mesma página é a política do app.
+    expect(text).toMatch(/O app Aconchego, na App Store, é usado só pela equipe do hotel/);
+    expect(text).toMatch(/não rastreia quem o usa/);
+    expect(PRIVACY_SECTIONS.length).toBe(6);
     // A política nunca abre o formulário.
     expect(screen.queryByLabelText('Nome completo *')).not.toBeInTheDocument();
   });
