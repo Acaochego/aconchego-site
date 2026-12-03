@@ -22,7 +22,7 @@ Para falar com o Supabase, copie `.env.example` para `.env.local` e preencha `VI
 
 ## Privacidade (`/privacidade`)
 
-O texto fica em `src/features/privacy/privacyText.ts`. Enquanto `PRIVACY_REVIEWED` for `false`, a página mostra "Rascunho · aguardando a revisão do hotel". Quando a Duda aprovar, troque para `true` (e a data em `PRIVACY_UPDATED_AT`). O formulário abre a política em outra aba, então o rascunho não se perde.
+O texto fica em `src/features/privacy/privacyText.ts`. Enquanto `PRIVACY_REVIEWED` for `false`, a página mostra "Rascunho · aguardando a revisão do hotel". Quando a Duda aprovar, troque para `true` (e a data em `PRIVACY_UPDATED_AT`). O formulário abre a política em outra aba, então o rascunho não se perde. A mesma página é a política de privacidade do app da equipe na App Store (APP15, seção "O app da equipe"): a URL vai no App Store Connect.
 
 ## Rascunho do formulário
 
