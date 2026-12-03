@@ -133,7 +133,7 @@ describe('telas do link e privacidade (WEB04)', () => {
     expect(text).toMatch(/Peça ao Aconchego Pet Hotel pelo WhatsApp/);
     expect(text).toMatch(/30 dias/);
     // App da equipe na loja (APP15): a mesma página é a política do app.
-    expect(text).toMatch(/O app Aconchego, na App Store, é usado só pela equipe do hotel/);
+    expect(text).toMatch(/O app Acãochego, na App Store, é usado só pela equipe do hotel/);
     expect(text).toMatch(/não rastreia quem o usa/);
     expect(PRIVACY_SECTIONS.length).toBe(6);
     // A política nunca abre o formulário.

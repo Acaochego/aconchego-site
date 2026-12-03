@@ -39,7 +39,7 @@ export const PRIVACY_SECTIONS: ReadonlyArray<{ title: string; paragraphs: readon
   {
     title: 'O app da equipe',
     paragraphs: [
-      'O app Aconchego, na App Store, é usado só pela equipe do hotel. Não tem cadastro aberto: cada conta é criada pelo hotel.',
+      'O app Acãochego, na App Store, é usado só pela equipe do hotel. Não tem cadastro aberto: cada conta é criada pelo hotel.',
       'Da equipe, o app guarda o nome, o e-mail de acesso e a função (administração ou equipe). Pelo app, a equipe consulta e atualiza os dados dos tutores e dos cães descritos acima, inclusive as fotos.',
       'O app não tem anúncios, não rastreia quem o usa e não compartilha dados com terceiros.',
     ],
