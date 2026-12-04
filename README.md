@@ -26,7 +26,7 @@ O texto fica em `src/features/privacy/privacyText.ts`. Enquanto `PRIVACY_REVIEWE
 
 ## Rascunho do formulário
 
-O que o tutor digita fica no `sessionStorage` **desta aba** (por link de convite): recarregar a página ou o celular descarregar a aba não perde nada. Some ao fechar a aba e é apagado no envio. Das fotos, guarda só a chave no R2 das que já subiram, nunca o arquivo. A etapa vai para o histórico do navegador, então o "voltar" do celular volta uma etapa, e sair da página com dado preenchido pede confirmação.
+O que o tutor digita fica no `sessionStorage` **desta aba** (por link de convite): recarregar a página ou o celular descarregar a aba não perde nada. Some ao fechar a aba e é apagado no envio. **Fechar o Safari ou abrir o link de novo pelo WhatsApp começa um rascunho vazio**: o navegador trata como uma aba nova. É de propósito (04/12, WEB07): os dados do tutor (CPF, endereço) não ficam guardados no celular depois que ele sai do site. Das fotos, guarda só a chave no R2 das que já subiram, nunca o arquivo. A etapa vai para o histórico do navegador, então o "voltar" do celular volta uma etapa, e sair da página com dado preenchido pede confirmação.
 
 ## Fotos (WEB06)
 
