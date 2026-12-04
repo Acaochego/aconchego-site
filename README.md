@@ -54,6 +54,16 @@ O `vercel.json` já faz isso (`rewrites`) e põe os cabeçalhos de segurança. A
    - `REGISTRATION_SITE_URL` no `config/Prod.xcconfig` do app, para os links de convite;
    - a URL de privacidade (`/privacidade`) e a de suporte no App Store Connect.
 
+Hoje o site está em **https://aconchego-site.vercel.app** (projeto na conta Vercel do Gustavo). Cada merge na `main` publica sozinho; os PRs ganham um preview, em modo demonstração.
+
+**Voltar para a versão anterior** (se um deploy quebrar o formulário):
+
+1. Na Vercel, abra o projeto → **Deployments**.
+2. No deploy anterior que funcionava (marcado **Ready**), clique em **⋯ → Instant Rollback** (ou **Promote to Production**). O domínio passa a servir aquela versão na hora, sem novo build.
+3. Corrija o problema num PR. Depois de um rollback, a Vercel **não publica sozinha** os próximos merges até alguém promover um deploy novo: no deploy do PR corrigido, use **Promote to Production**.
+
+Mudou uma variável (`VITE_…`)? Ela só entra no site num build novo: **Deployments → ⋯ → Redeploy** no deploy mais recente.
+
 ### Numa VPS (nginx)
 
 ```nginx
