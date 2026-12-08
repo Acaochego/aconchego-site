@@ -1,1 +1,1 @@
-fixtures/registration copiadas de aconchego-ios (feat/drop-request-submitted-by, a10482c)
+fixtures/registration copiadas de aconchego-ios (feat/db-cao-completo, babd9fe)

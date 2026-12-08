@@ -28,6 +28,14 @@ const BY_FIELD: Record<string, Record<string, string>> = {
   emergency_contact_phone: { required_field: 'Se preencher um, preencha os dois.' },
 };
 
+// Cão completo (08/12): escolhas e datas sem resposta dizem o que falta.
+const CHOICES = ['dog_sex', 'dog_is_neutered', 'dog_size', 'dog_energy_level', 'dog_previously_boarded', 'dog_separation_anxiety',
+  'dog_uses_repellent_collar', 'diet_type', 'diet_allows_treats'];
+const DATES = ['dog_birth_date', 'dog_flea_tick_last_dose', 'dog_last_deworming'];
+for (const field of CHOICES) BY_FIELD[field] = { required_field: 'Escolha uma opção.' };
+for (const field of DATES) BY_FIELD[field] = { required_field: 'Informe a data.' };
+BY_FIELD.veterinarian_phone = { required_field: 'Informe o telefone do veterinário.' };
+
 /** `max`: o limite de caracteres (vem da issue do Zod), para dizer quanto cabe. */
 export function messageFor(code: string, hint: string, max?: number): string {
   const field = hint.replace(/^dogs\[\d+\]\./, '');

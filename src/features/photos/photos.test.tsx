@@ -6,6 +6,7 @@ import { ContractFailure } from '../../adapters/errors';
 import { mockApi } from '../../adapters/mock';
 import type { RegistrationPayload } from '../../validation/payload';
 import { payloadSchema } from '../../validation/payload';
+import { completeDog } from '../../test/completeDog';
 import { PhotoProblem, type PreparedPhoto } from './prepare';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -27,6 +28,7 @@ const profileInput = () => screen.getByLabelText(/Escolher foto do cão/);
 const cardsInput = () => screen.getByLabelText(/foto do cartão/);
 
 async function sendFromDog(user: User) {
+  completeDog();
   await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
   await user.click(screen.getByRole('button', { name: 'Continuar · revisar e enviar' }));
   const consent = screen.getByRole('checkbox', { name: /Li e aceito/ });
@@ -58,9 +60,11 @@ describe('fotos opcionais de cada cão (WEB06)', () => {
     expect(await screen.findAllByText('Enviada')).toHaveLength(3);
     expect(upload).toHaveBeenCalledTimes(3);
 
+    completeDog();
+
     await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
     await user.click(screen.getByRole('button', { name: 'Continuar · revisar e enviar' }));
-    expect(within(screen.getByRole('region', { name: 'Seus cães' })).getByText('3 fotos')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Seus cães' })).getByText(/3 fotos$/)).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Li e aceito/ }));
     await user.click(screen.getByRole('button', { name: 'Enviar cadastro' }));
     await screen.findByRole('heading', { name: 'Cadastro enviado!' });
@@ -172,6 +176,7 @@ describe('fotos opcionais de cada cão (WEB06)', () => {
     await openNewDog(user, mockApi({ latencyMs: 0 }));
     await user.upload(profileInput(), jpg('perfil.jpg'));
     await screen.findByText('Enviada');
+    completeDog();
     await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
     await act(async () => {});
     const saved = JSON.parse(sessionStorage.getItem('aconchego:rascunho:demo-aberto')!);
