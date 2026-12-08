@@ -19,9 +19,11 @@ const DIET = [{ value: 'DRY', label: 'Seca' }, { value: 'WET', label: 'Úmida' }
 /** Erros de um cão, pelo nome do campo no payload (dog_name, diet_meals_per_day…). */
 export function validateDog(dog: DogDraft): FieldErrors {
   const result = dogSchema.safeParse(dogPayload(dog));
-  if (result.success) return {};
   const errors: FieldErrors = {};
-  for (const issue of issuesOf(result.error)) errors[issue.hint] ??= messageFor(issue.message, issue.hint);
+  if (!result.success) for (const issue of issuesOf(result.error)) errors[issue.hint] ??= messageFor(issue.message, issue.hint);
+  // Datas de saúde: a data ou o "Não sei" (o schema aceita a ausência).
+  if (!dog.fleaTickNoDate && !dog.fleaTickLastDose.trim()) errors.dog_flea_tick_last_dose ??= NO_DATE_ERROR;
+  if (!dog.dewormingNoDate && !dog.lastDeworming.trim()) errors.dog_last_deworming ??= NO_DATE_ERROR;
   // O schema só confere a experiência quando o resto está certo; aqui ela aparece junto.
   if (dog.previouslyBoarded === true && !dog.boardingExperience.trim()) {
     errors.dog_boarding_experience ??= messageFor('required_field', 'dog_boarding_experience');
@@ -36,6 +38,18 @@ const ORDER = ['dog_name', 'dog_breed', 'dog_birth_date', 'dog_sex', 'dog_is_neu
   'diet_type', 'diet_brand', 'diet_meals_per_day', 'diet_portion_per_meal', 'diet_restrictions', 'diet_allows_treats',
   'dog_energy_level', 'dog_sociability_dogs', 'dog_sociability_people', 'dog_incident_history',
   'dog_previously_boarded', 'dog_boarding_experience', 'dog_sleeping_spot', 'dog_separation_anxiety'];
+
+const NO_DATE_ERROR = 'Informe a data ou marque "Não sei / não usa".';
+
+/** Data com a saída "Não sei": marcada, o campo fica desabilitado e a data não vai no envio. */
+function NoDateToggle({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <label className="consent" htmlFor={id} style={{ marginTop: -4, marginBottom: 12 }}>
+      <input type="checkbox" id={id} checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span className="muted">{label}</span>
+    </label>
+  );
+}
 
 /** Dica dos campos em que "não tem" também é resposta. */
 const NONE_HINT = 'Se não tiver, escreva "Nenhuma".';
@@ -94,7 +108,7 @@ export function DogEditor({
       <Field id="dog_name" maxLength={LIMITS.dog_name} label="Nome do cão *" value={dog.name} onChange={text('name')} error={errors.dog_name} />
       <div className="row">
         <Field id="dog_breed" maxLength={LIMITS.dog_breed} label="Raça *" placeholder="Ex.: SRD" value={dog.breed} onChange={text('breed')} error={errors.dog_breed} />
-        <Field id="dog_birth_date" label="Nascimento *" type="date" max={todayInSaoPaulo()} hint={age ? `Idade: ${age}` : null}
+        <Field id="dog_birth_date" label="Nascimento *" type="date" max={todayInSaoPaulo()} hint={age ? `Idade: ${age}` : 'Se não souber, use uma data aproximada.'}
           value={dog.birthDate} onChange={text('birthDate')} error={errors.dog_birth_date} />
       </div>
       <Choice id="dog_sex" error={errors.dog_sex} label="Sexo *" value={dog.sex} options={SEX} onChange={(sex) => update({ sex })} />
@@ -107,9 +121,13 @@ export function DogEditor({
       <Choice id="dog_uses_repellent_collar" error={errors.dog_uses_repellent_collar} label="Usa coleira repelente? *" value={dog.usesRepellentCollar} options={YES_NO} onChange={(usesRepellentCollar) => update({ usesRepellentCollar })} />
       <div className="row">
         <Field id="dog_flea_tick_product" maxLength={LIMITS.dog_flea_tick_product} label="Antipulgas *" placeholder="Ex.: Simparic" value={dog.fleaTickProduct} onChange={text('fleaTickProduct')} error={errors.dog_flea_tick_product} />
-        <Field id="dog_flea_tick_last_dose" label="Última dose *" type="date" max={todayInSaoPaulo()} value={dog.fleaTickLastDose} onChange={text('fleaTickLastDose')} error={errors.dog_flea_tick_last_dose} />
+        <Field id="dog_flea_tick_last_dose" label="Última dose *" type="date" disabled={dog.fleaTickNoDate} max={todayInSaoPaulo()} value={dog.fleaTickLastDose} onChange={text('fleaTickLastDose')} error={errors.dog_flea_tick_last_dose} />
       </div>
-      <Field id="dog_last_deworming" label="Última vermifugação *" type="date" max={todayInSaoPaulo()} value={dog.lastDeworming} onChange={text('lastDeworming')} error={errors.dog_last_deworming} />
+      <NoDateToggle id="dog_flea_tick_no_date" label="Não sei a data / não usa antipulgas" checked={dog.fleaTickNoDate === true}
+        onChange={(fleaTickNoDate) => update({ fleaTickNoDate, fleaTickLastDose: fleaTickNoDate ? '' : dog.fleaTickLastDose })} />
+      <Field id="dog_last_deworming" label="Última vermifugação *" type="date" disabled={dog.dewormingNoDate} max={todayInSaoPaulo()} value={dog.lastDeworming} onChange={text('lastDeworming')} error={errors.dog_last_deworming} />
+      <NoDateToggle id="dog_deworming_no_date" label="Não sei a data / nunca tomou" checked={dog.dewormingNoDate === true}
+        onChange={(dewormingNoDate) => update({ dewormingNoDate, lastDeworming: dewormingNoDate ? '' : dog.lastDeworming })} />
       <Field id="dog_health_conditions" maxLength={LIMITS.dog_health_conditions} label="Comorbidade ou condição especial? *" placeholder="Ex.: Nenhuma" hint={NONE_HINT} multiline value={dog.healthConditions} onChange={text('healthConditions')} error={errors.dog_health_conditions} />
       <Field id="dog_continuous_medication" maxLength={LIMITS.dog_continuous_medication} label="Usa remédio contínuo? Qual? *" placeholder="Ex.: Nenhum" hint={'Se não usar, escreva "Nenhum".'} value={dog.continuousMedication} onChange={text('continuousMedication')} error={errors.dog_continuous_medication} />
       <div className="row">

@@ -231,8 +231,37 @@ describe('cão completo na tela (08/12)', () => {
     // Abre o cão incompleto, com o foco no 1º campo que falta (a raça já estava).
     const birth = screen.getByLabelText('Nascimento *');
     expect(birth).toHaveFocus();
-    expect(birth).toHaveAccessibleDescription('Informe a data.');
+    expect(birth).toHaveAccessibleDescription(/Informe a data./);
     await user.click(screen.getByRole('button', { name: 'Voltar sem salvar' }));
     expect(screen.getByText('Tem campo para corrigir')).toBeInTheDocument();
+  });
+});
+
+describe('datas de saúde com "Não sei / não usa" (08/12)', () => {
+  it('sem a data e sem o "Não sei", pede um dos dois; com o "Não sei", a data não vai', () => {
+    const dog = fullDog({ fleaTickLastDose: '', lastDeworming: '' });
+    expect(validateDog(dog)).toEqual({
+      dog_flea_tick_last_dose: 'Informe a data ou marque "Não sei / não usa".',
+      dog_last_deworming: 'Informe a data ou marque "Não sei / não usa".',
+    });
+    const unknown = { ...dog, fleaTickNoDate: true, dewormingNoDate: true, fleaTickLastDose: '2026-01-01' };
+    expect(validateDog(unknown)).toEqual({});
+    expect(dogPayload(unknown)).not.toHaveProperty('dog_flea_tick_last_dose');
+    expect(dogPayload(unknown)).not.toHaveProperty('dog_last_deworming');
+  });
+
+  it('na tela: marcar desabilita a data; o nascimento sugere a data aproximada', async () => {
+    const user = userEvent.setup();
+    await toDogsStep(user);
+    await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
+    expect(screen.getByLabelText('Nascimento *')).toHaveAccessibleDescription('Se não souber, use uma data aproximada.');
+    await user.type(screen.getByLabelText('Nome do cão *'), 'Thor');
+    await user.click(screen.getByLabelText('Não sei a data / não usa antipulgas'));
+    await user.click(screen.getByLabelText('Não sei a data / nunca tomou'));
+    expect(screen.getByLabelText('Última dose *')).toBeDisabled();
+    expect(screen.getByLabelText('Última vermifugação *')).toBeDisabled();
+    completeDog();
+    await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
+    expect(screen.getByRole('heading', { name: 'Seus cães' })).toBeInTheDocument();
   });
 });

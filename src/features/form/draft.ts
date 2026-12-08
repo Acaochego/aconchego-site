@@ -12,7 +12,7 @@ export function emptyDog(): DogDraft {
     localId: newLocalId(), name: '', breed: '', birthDate: '', sex: null, isNeutered: null, size: null,
     energyLevel: null, sociabilityDogs: '', sociabilityPeople: '', incidentHistory: '', previouslyBoarded: null,
     boardingExperience: '', sleepingSpot: '', separationAnxiety: null, usesRepellentCollar: null, fleaTickProduct: '',
-    fleaTickLastDose: '', lastDeworming: '', healthConditions: '', continuousMedication: '', veterinarianName: '',
+    fleaTickLastDose: '', fleaTickNoDate: false, lastDeworming: '', dewormingNoDate: false, healthConditions: '', continuousMedication: '', veterinarianName: '',
     veterinarianPhone: '', dietType: null, dietBrand: '', dietMealsPerDay: '', dietPortionPerMeal: '', dietRestrictions: '',
     dietAllowsTreats: null, photos: [],
   };

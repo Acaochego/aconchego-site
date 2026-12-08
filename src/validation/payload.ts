@@ -80,6 +80,8 @@ const pastDate = z
   .string({ error: missingOr('invalid_date') })
   .refine(isValidIsoDate, { error: 'invalid_date' })
   .refine((value) => !isValidIsoDate(value) || isNotFuture(value), { error: 'invalid_date' });
+/** Datas de saúde: o tutor pode responder "Não sei / não usa" (vai ausente). */
+const optionalPastDate = pastDate.nullish();
 
 const MIME_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' };
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -118,8 +120,8 @@ export const dogSchema = z
     dog_separation_anxiety: yesNo,
     dog_uses_repellent_collar: yesNo,
     dog_flea_tick_product: required(LIMITS.dog_flea_tick_product),
-    dog_flea_tick_last_dose: pastDate,
-    dog_last_deworming: pastDate,
+    dog_flea_tick_last_dose: optionalPastDate,
+    dog_last_deworming: optionalPastDate,
     dog_health_conditions: required(LIMITS.dog_health_conditions),
     dog_continuous_medication: required(LIMITS.dog_continuous_medication),
     veterinarian_name: required(LIMITS.veterinarian_name),
