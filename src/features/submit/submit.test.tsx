@@ -193,10 +193,10 @@ describe('erros do envio real (WEB05)', () => {
     await user.type(screen.getByLabelText('Nome do cão *'), 'Thor');
     const sociability = screen.getByLabelText('É sociável com outros cães?');
     await user.click(sociability);
+    // O campo para no limite (08/12): colar mais não passa de 1000 nem dá erro na tela.
     await user.paste('a'.repeat(1001));
-    await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
-    expect(sociability).toHaveAccessibleDescription(/Texto muito longo/);
-    expect(sociability).toHaveFocus();
+    expect(sociability).toHaveValue('a'.repeat(1000));
+    expect(sociability).not.toHaveAccessibleDescription(/Texto muito longo/);
 
     await user.clear(sociability);
     await user.click(screen.getByRole('button', { name: 'Salvar cão' }));

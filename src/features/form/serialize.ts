@@ -1,17 +1,21 @@
 import type { DogDraft, PhotoDraft, RegistrationDraft, TutorDraft } from '../../domain/types';
+import { onlyDigits } from '../../validation/masks';
 import type { RegistrationPayload } from '../../validation/payload';
 
 /** '' ou só espaços → omitido (o contrato trata como ausente). */
 export const text = (value: string): string | undefined => (value.trim() ? value.trim() : undefined);
 
+/** Telefone e CPF vão só com os dígitos (a tela mostra com a máscara). */
+const digits = (value: string): string | undefined => text(onlyDigits(value));
+
 export function tutorPayload(tutor: TutorDraft) {
   return {
     tutor_name: tutor.name.trim(),
-    tutor_phone: tutor.phone.trim(),
-    tutor_cpf: text(tutor.cpf),
+    tutor_phone: onlyDigits(tutor.phone),
+    tutor_cpf: digits(tutor.cpf),
     tutor_address: text(tutor.address),
     emergency_contact_name: text(tutor.emergencyName),
-    emergency_contact_phone: text(tutor.emergencyPhone),
+    emergency_contact_phone: digits(tutor.emergencyPhone),
   };
 }
 
@@ -69,7 +73,7 @@ export function dogPayload(dog: DogDraft) {
     dog_health_conditions: text(dog.healthConditions),
     dog_continuous_medication: text(dog.continuousMedication),
     veterinarian_name: text(dog.veterinarianName),
-    veterinarian_phone: text(dog.veterinarianPhone),
+    veterinarian_phone: digits(dog.veterinarianPhone),
     diet_type: dog.dietType ?? undefined,
     diet_brand: text(dog.dietBrand),
     diet_meals_per_day: integer(dog.dietMealsPerDay),

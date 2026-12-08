@@ -235,6 +235,10 @@ export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: str
         <DogsStep
           dogs={draft.dogs}
           invalid={invalidDogs}
+          photoOf={(dog) => {
+            const photo = dog.photos.find((p) => p.fileType === 'DOG_PHOTO');
+            return photo && uploads.statusOf(photo).kind !== 'failed' ? uploads.previewOf(photo) : null;
+          }}
           error={dogsError}
           onAdd={add}
           onEdit={(index) => openEditor({ index, dog: draft.dogs[index]!, isNew: false, errors: invalidDogs.has(draft.dogs[index]!.localId) ? validateDog(draft.dogs[index]!) : {} })}
