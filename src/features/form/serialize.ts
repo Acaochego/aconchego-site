@@ -68,9 +68,8 @@ export function dogPayload(dog: DogDraft) {
     dog_separation_anxiety: yesNo(dog.separationAnxiety),
     dog_uses_repellent_collar: yesNo(dog.usesRepellentCollar),
     dog_flea_tick_product: text(dog.fleaTickProduct),
-    // "Não sei / não usa" marcado: a data não vai, mesmo que tenha ficado alguma.
-    dog_flea_tick_last_dose: dog.fleaTickNoDate ? undefined : text(dog.fleaTickLastDose),
-    dog_last_deworming: dog.dewormingNoDate ? undefined : text(dog.lastDeworming),
+    dog_flea_tick_last_dose: text(dog.fleaTickLastDose),
+    dog_last_deworming: text(dog.lastDeworming),
     dog_health_conditions: text(dog.healthConditions),
     dog_continuous_medication: text(dog.continuousMedication),
     veterinarian_name: text(dog.veterinarianName),

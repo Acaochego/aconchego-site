@@ -70,17 +70,20 @@ export const tutorSchema = z.strictObject({ ...tutorShape, consent_accepted: z.b
 // ---------------------------------------------------------------------------
 // Cão (WEB03): fields.md › Cão. Sem `position`: o banco usa a ordem do array.
 // ---------------------------------------------------------------------------
-// Cão completo (08/12): todos os campos são obrigatórios, menos as fotos. Sem resposta
-// (ausente ou null) → required_field; resposta de tipo errado → o código do tipo.
+// Campos obrigatórios do cão (08/12): identificação, coleira, saúde (menos antipulgas,
+// vermífugo e veterinário), restrições, petiscos e comportamento (menos a ansiedade).
+// Sem resposta (ausente ou null) → required_field; resposta de tipo errado → o código do tipo.
 const missingOr = (code: string) => (issue: { input?: unknown }) =>
   issue.input === undefined || issue.input === null ? 'required_field' : code;
 const yesNo = z.boolean({ error: missingOr('invalid_boolean') });
+const optionalYesNo = z.boolean({ error: 'invalid_boolean' }).nullish();
 const option = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: missingOr('invalid_option') });
+const optionalOption = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: 'invalid_option' }).nullish();
 const pastDate = z
   .string({ error: missingOr('invalid_date') })
   .refine(isValidIsoDate, { error: 'invalid_date' })
   .refine((value) => !isValidIsoDate(value) || isNotFuture(value), { error: 'invalid_date' });
-/** Datas de saúde: o tutor pode responder "Não sei / não usa" (vai ausente). */
+/** Datas de saúde: opcionais (o tutor pode não saber). */
 const optionalPastDate = pastDate.nullish();
 
 const MIME_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' };
@@ -117,20 +120,21 @@ export const dogSchema = z
     dog_previously_boarded: yesNo,
     dog_boarding_experience: optionalText(LIMITS.dog_boarding_experience),
     dog_sleeping_spot: required(LIMITS.dog_sleeping_spot),
-    dog_separation_anxiety: yesNo,
+    dog_separation_anxiety: optionalYesNo,
     dog_uses_repellent_collar: yesNo,
-    dog_flea_tick_product: required(LIMITS.dog_flea_tick_product),
+    dog_flea_tick_product: optionalText(LIMITS.dog_flea_tick_product),
     dog_flea_tick_last_dose: optionalPastDate,
     dog_last_deworming: optionalPastDate,
     dog_health_conditions: required(LIMITS.dog_health_conditions),
     dog_continuous_medication: required(LIMITS.dog_continuous_medication),
-    veterinarian_name: required(LIMITS.veterinarian_name),
-    veterinarian_phone: phone,
-    diet_type: option(['DRY', 'WET', 'NATURAL', 'MIXED'] as const),
-    diet_brand: required(LIMITS.diet_brand),
+    veterinarian_name: optionalText(LIMITS.veterinarian_name),
+    veterinarian_phone: optionalPhone,
+    diet_type: optionalOption(['DRY', 'WET', 'NATURAL', 'MIXED'] as const),
+    diet_brand: optionalText(LIMITS.diet_brand),
     diet_meals_per_day: z
-      .number({ error: missingOr('invalid_number') }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).max(10, { error: 'invalid_number' }),
-    diet_portion_per_meal: required(LIMITS.diet_portion_per_meal),
+      .number({ error: 'invalid_number' }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).max(10, { error: 'invalid_number' })
+      .nullish(),
+    diet_portion_per_meal: optionalText(LIMITS.diet_portion_per_meal),
     diet_restrictions: required(LIMITS.diet_restrictions),
     diet_allows_treats: yesNo,
     files: z.array(fileSchema).nullish(),

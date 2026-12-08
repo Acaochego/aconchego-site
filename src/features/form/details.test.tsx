@@ -73,7 +73,7 @@ describe('limite de caracteres nos campos (08/12)', () => {
     await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
     expect(screen.getByLabelText('Nome do cão *')).toHaveAttribute('maxLength', '120');
     expect(screen.getByLabelText('Restrição alimentar ou alergia? *')).toHaveAttribute('maxLength', '1000');
-    expect(screen.getByLabelText('Quantidade *')).toHaveAttribute('maxLength', '80');
+    expect(screen.getByLabelText('Quantidade')).toHaveAttribute('maxLength', '80');
   });
 });
 

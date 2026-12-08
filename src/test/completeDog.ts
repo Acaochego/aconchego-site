@@ -8,7 +8,7 @@ const VALUES: Record<string, string> = {
 };
 
 /**
- * Cão completo (08/12): preenche, no editor aberto, todo campo obrigatório que ficou vazio,
+ * Preenche, no editor aberto, todo campo obrigatório (rótulo com *) que ficou vazio,
  * para os testes que não são sobre isso conseguirem salvar. Escolhas sem resposta ficam
  * com a última opção ("Não" nos sim/não, então a experiência em hotel não aparece).
  */
