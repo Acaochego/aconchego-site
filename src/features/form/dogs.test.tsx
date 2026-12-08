@@ -35,14 +35,13 @@ describe('serializador e regras do cão', () => {
     expect(dogPayload(dog)).not.toHaveProperty('localId');
   });
 
-  it('cão completo (08/12): cada campo vazio dá erro nele, menos as fotos', () => {
+  it('campos obrigatórios (08/12): cada um vazio dá erro nele', () => {
     const errors = validateDog({ ...emptyDog(), name: 'Rex' });
     expect(Object.keys(errors).sort()).toEqual([
-      'diet_allows_treats', 'diet_brand', 'diet_meals_per_day', 'diet_portion_per_meal', 'diet_restrictions', 'diet_type',
-      'dog_birth_date', 'dog_breed', 'dog_continuous_medication', 'dog_energy_level', 'dog_flea_tick_last_dose', 'dog_flea_tick_product',
-      'dog_health_conditions', 'dog_incident_history', 'dog_is_neutered', 'dog_last_deworming', 'dog_previously_boarded', 'dog_separation_anxiety',
+      'diet_allows_treats', 'diet_restrictions',
+      'dog_birth_date', 'dog_breed', 'dog_continuous_medication', 'dog_energy_level',
+      'dog_health_conditions', 'dog_incident_history', 'dog_is_neutered', 'dog_previously_boarded',
       'dog_sex', 'dog_size', 'dog_sleeping_spot', 'dog_sociability_dogs', 'dog_sociability_people', 'dog_uses_repellent_collar',
-      'veterinarian_name', 'veterinarian_phone',
     ]);
     expect(errors.dog_sex).toBe('Escolha uma opção.');
     expect(errors.dog_birth_date).toBe('Informe a data.');
@@ -76,9 +75,21 @@ describe('serializador e regras do cão', () => {
     expect(validateDog(fullDog({ dietMealsPerDay: '11' }))).toEqual({ diet_meals_per_day: 'Número inválido.' });
   });
 
-  it('veterinário: nome e telefone obrigatórios', () => {
+  it('antipulgas, vermífugo, veterinário, alimentação e ansiedade são opcionais', () => {
+    const dog = fullDog({
+      fleaTickProduct: '', fleaTickLastDose: '', lastDeworming: '', veterinarianName: '', veterinarianPhone: '',
+      dietType: null, dietBrand: '', dietMealsPerDay: '', dietPortionPerMeal: '', separationAnxiety: null,
+    });
+    expect(validateDog(dog)).toEqual({});
+    for (const key of ['dog_flea_tick_product', 'dog_flea_tick_last_dose', 'dog_last_deworming', 'veterinarian_name',
+      'veterinarian_phone', 'diet_type', 'diet_brand', 'diet_meals_per_day', 'diet_portion_per_meal', 'dog_separation_anxiety']) {
+      expect(dogPayload(dog)).not.toHaveProperty(key);
+    }
+  });
+
+  it('veterinário: telefone sem nome pede o nome; nome sem telefone vale', () => {
     expect(validateDog(fullDog({ veterinarianName: '' }))).toEqual({ veterinarian_name: 'Campo obrigatório.' });
-    expect(validateDog(fullDog({ veterinarianPhone: '' }))).toEqual({ veterinarian_phone: 'Informe o telefone do veterinário.' });
+    expect(validateDog(fullDog({ veterinarianPhone: '' }))).toEqual({});
   });
 
   it('o payload do formulário passa no schema do contrato, com os cães na ordem', () => {
@@ -143,13 +154,13 @@ describe('etapa dos cães (W03, W04)', () => {
     const user = userEvent.setup();
     await toDogsStep(user);
     await addDog(user, 'Thor', async (u) => {
-      await u.type(screen.getByLabelText('Veterinário *'), 'Dra. Paula');
-      await u.type(screen.getByLabelText('Telefone *'), '(61) 3322-1100');
+      await u.type(screen.getByLabelText('Veterinário'), 'Dra. Paula');
+      await u.type(screen.getByLabelText('Telefone'), '(61) 3322-1100');
     });
     await user.click(screen.getByRole('button', { name: /Adicionar outro cão/ }));
     await user.click(screen.getByRole('button', { name: /Usar o mesmo veterinário do cão anterior/ }));
-    expect(screen.getByLabelText('Veterinário *')).toHaveValue('Dra. Paula');
-    expect(screen.getByLabelText('Telefone *')).toHaveValue('(61) 3322-1100');
+    expect(screen.getByLabelText('Veterinário')).toHaveValue('Dra. Paula');
+    expect(screen.getByLabelText('Telefone')).toHaveValue('(61) 3322-1100');
   });
 
   it('sim/não: tocar de novo desmarca (sem resposta ≠ não)', async () => {
@@ -237,31 +248,11 @@ describe('cão completo na tela (08/12)', () => {
   });
 });
 
-describe('datas de saúde com "Não sei / não usa" (08/12)', () => {
-  it('sem a data e sem o "Não sei", pede um dos dois; com o "Não sei", a data não vai', () => {
-    const dog = fullDog({ fleaTickLastDose: '', lastDeworming: '' });
-    expect(validateDog(dog)).toEqual({
-      dog_flea_tick_last_dose: 'Informe a data ou marque "Não sei / não usa".',
-      dog_last_deworming: 'Informe a data ou marque "Não sei / não usa".',
-    });
-    const unknown = { ...dog, fleaTickNoDate: true, dewormingNoDate: true, fleaTickLastDose: '2026-01-01' };
-    expect(validateDog(unknown)).toEqual({});
-    expect(dogPayload(unknown)).not.toHaveProperty('dog_flea_tick_last_dose');
-    expect(dogPayload(unknown)).not.toHaveProperty('dog_last_deworming');
-  });
-
-  it('na tela: marcar desabilita a data; o nascimento sugere a data aproximada', async () => {
+describe('nascimento (08/12)', () => {
+  it('sugere a data aproximada', async () => {
     const user = userEvent.setup();
     await toDogsStep(user);
     await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
     expect(screen.getByLabelText('Nascimento *')).toHaveAccessibleDescription('Se não souber, use uma data aproximada.');
-    await user.type(screen.getByLabelText('Nome do cão *'), 'Thor');
-    await user.click(screen.getByLabelText('Não sei a data / não usa antipulgas'));
-    await user.click(screen.getByLabelText('Não sei a data / nunca tomou'));
-    expect(screen.getByLabelText('Última dose *')).toBeDisabled();
-    expect(screen.getByLabelText('Última vermifugação *')).toBeDisabled();
-    completeDog();
-    await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
-    expect(screen.getByRole('heading', { name: 'Seus cães' })).toBeInTheDocument();
   });
 });

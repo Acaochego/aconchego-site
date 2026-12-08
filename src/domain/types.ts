@@ -54,11 +54,7 @@ export type DogDraft = {
   usesRepellentCollar: YesNo;
   fleaTickProduct: string;
   fleaTickLastDose: string;
-  /** "Não sei / não usa" na última dose do antipulgas (a data vai ausente). Rascunhos antigos: ausente = false. */
-  fleaTickNoDate?: boolean;
   lastDeworming: string;
-  /** "Não sei / nunca tomou" na última vermifugação. */
-  dewormingNoDate?: boolean;
   healthConditions: string;
   continuousMedication: string;
   veterinarianName: string;
