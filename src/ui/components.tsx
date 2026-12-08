@@ -107,8 +107,10 @@ export function Field({ label, error, hint, multiline, mask, value, onChange, id
  * Tocar no marcado desmarca, então a falta de resposta nunca vira uma resposta.
  */
 export function Choice<T extends string | boolean>({
-  label, value, options, onChange, error,
+  id: groupId, label, value, options, onChange, error,
 }: {
+  /** Para o foco ir à escolha que falta (focusFirstError). */
+  id?: string;
   label: string;
   value: T | null;
   options: ReadonlyArray<{ value: T; label: string }>;
@@ -116,8 +118,10 @@ export function Choice<T extends string | boolean>({
   error?: string | null;
 }) {
   const id = useId();
+  const errorId = `${id}-error`;
   return (
-    <div className={`field ${error ? 'field--error' : ''}`} role="group" aria-labelledby={id}>
+    <div id={groupId} tabIndex={groupId ? -1 : undefined} className={`field ${error ? 'field--error' : ''}`} role="group"
+      aria-labelledby={id} aria-describedby={error ? errorId : undefined}>
       <span className="field__label" id={id}>{label}</span>
       <div className="choice">
         {options.map((option) => (
@@ -132,7 +136,7 @@ export function Choice<T extends string | boolean>({
           </button>
         ))}
       </div>
-      {error && <p className="field__error">{error}</p>}
+      {error && <p className="field__error" id={errorId}>{error}</p>}
     </div>
   );
 }

@@ -70,13 +70,18 @@ export const tutorSchema = z.strictObject({ ...tutorShape, consent_accepted: z.b
 // ---------------------------------------------------------------------------
 // Cão (WEB03): fields.md › Cão. Sem `position`: o banco usa a ordem do array.
 // ---------------------------------------------------------------------------
-const yesNo = z.boolean({ error: 'invalid_boolean' }).nullish();
-const option = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: 'invalid_option' }).nullish();
+// Cão completo (08/12): todos os campos são obrigatórios, menos as fotos. Sem resposta
+// (ausente ou null) → required_field; resposta de tipo errado → o código do tipo.
+const missingOr = (code: string) => (issue: { input?: unknown }) =>
+  issue.input === undefined || issue.input === null ? 'required_field' : code;
+const yesNo = z.boolean({ error: missingOr('invalid_boolean') });
+const option = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values, { error: missingOr('invalid_option') });
 const pastDate = z
-  .string({ error: 'invalid_date' })
+  .string({ error: missingOr('invalid_date') })
   .refine(isValidIsoDate, { error: 'invalid_date' })
-  .refine((value) => !isValidIsoDate(value) || isNotFuture(value), { error: 'invalid_date' })
-  .nullish();
+  .refine((value) => !isValidIsoDate(value) || isNotFuture(value), { error: 'invalid_date' });
+/** Datas de saúde: o tutor pode responder "Não sei / não usa" (vai ausente). */
+const optionalPastDate = pastDate.nullish();
 
 const MIME_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' };
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -100,38 +105,41 @@ const fileSchema = z
 export const dogSchema = z
   .strictObject({
     dog_name: required(LIMITS.dog_name),
-    dog_breed: optionalText(LIMITS.dog_breed),
+    dog_breed: required(LIMITS.dog_breed),
     dog_birth_date: pastDate,
     dog_sex: option(['MALE', 'FEMALE'] as const),
     dog_is_neutered: yesNo,
     dog_size: option(['SMALL', 'MEDIUM', 'LARGE'] as const),
     dog_energy_level: option(['LOW', 'MEDIUM', 'HIGH'] as const),
-    dog_sociability_dogs: optionalText(LIMITS.dog_sociability_dogs),
-    dog_sociability_people: optionalText(LIMITS.dog_sociability_people),
-    dog_incident_history: optionalText(LIMITS.dog_incident_history),
+    dog_sociability_dogs: required(LIMITS.dog_sociability_dogs),
+    dog_sociability_people: required(LIMITS.dog_sociability_people),
+    dog_incident_history: required(LIMITS.dog_incident_history),
     dog_previously_boarded: yesNo,
     dog_boarding_experience: optionalText(LIMITS.dog_boarding_experience),
-    dog_sleeping_spot: optionalText(LIMITS.dog_sleeping_spot),
+    dog_sleeping_spot: required(LIMITS.dog_sleeping_spot),
     dog_separation_anxiety: yesNo,
     dog_uses_repellent_collar: yesNo,
-    dog_flea_tick_product: optionalText(LIMITS.dog_flea_tick_product),
-    dog_flea_tick_last_dose: pastDate,
-    dog_last_deworming: pastDate,
-    dog_health_conditions: optionalText(LIMITS.dog_health_conditions),
-    dog_continuous_medication: optionalText(LIMITS.dog_continuous_medication),
-    veterinarian_name: optionalText(LIMITS.veterinarian_name),
-    veterinarian_phone: optionalPhone,
+    dog_flea_tick_product: required(LIMITS.dog_flea_tick_product),
+    dog_flea_tick_last_dose: optionalPastDate,
+    dog_last_deworming: optionalPastDate,
+    dog_health_conditions: required(LIMITS.dog_health_conditions),
+    dog_continuous_medication: required(LIMITS.dog_continuous_medication),
+    veterinarian_name: required(LIMITS.veterinarian_name),
+    veterinarian_phone: phone,
     diet_type: option(['DRY', 'WET', 'NATURAL', 'MIXED'] as const),
-    diet_brand: optionalText(LIMITS.diet_brand),
+    diet_brand: required(LIMITS.diet_brand),
     diet_meals_per_day: z
-      .number({ error: 'invalid_number' }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).max(10, { error: 'invalid_number' })
-      .nullish(),
-    diet_portion_per_meal: optionalText(LIMITS.diet_portion_per_meal),
-    diet_restrictions: optionalText(LIMITS.diet_restrictions),
+      .number({ error: missingOr('invalid_number') }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).max(10, { error: 'invalid_number' }),
+    diet_portion_per_meal: required(LIMITS.diet_portion_per_meal),
+    diet_restrictions: required(LIMITS.diet_restrictions),
     diet_allows_treats: yesNo,
     files: z.array(fileSchema).nullish(),
   })
   .superRefine((dog, ctx) => {
+    // "Como foi a experiência" só é obrigatória quando o cão já se hospedou.
+    if (dog.dog_previously_boarded === true && blank(dog.dog_boarding_experience)) {
+      ctx.addIssue({ code: 'custom', message: 'required_field', path: ['dog_boarding_experience'] });
+    }
     // Telefone do veterinário sem nome → required_field no nome (fields.md ²).
     if (!blank(dog.veterinarian_phone) && blank(dog.veterinarian_name)) {
       ctx.addIssue({ code: 'custom', message: 'required_field', path: ['veterinarian_name'] });

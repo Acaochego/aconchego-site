@@ -6,6 +6,7 @@ import { ContractFailure } from '../../adapters/errors';
 import { mockApi } from '../../adapters/mock';
 import { LinkStatusScreen } from '../invite/LinkStatusScreen';
 import { PRIVACY_SECTIONS } from '../privacy/privacyText';
+import { completeDog } from '../../test/completeDog';
 import { joinNames } from './SuccessScreen';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -19,6 +20,7 @@ async function toReview(user: User, api: RegistrationApi, dogs = ['Thor']) {
   for (const name of dogs) {
     await user.click(screen.getByRole('button', { name: /Adicionar (outro )?cão/ }));
     await user.type(screen.getByLabelText('Nome do cão *'), name);
+    completeDog();
     await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
   }
   await user.click(screen.getByRole('button', { name: 'Continuar · revisar e enviar' }));
@@ -178,8 +180,8 @@ describe('erros do envio real (WEB05)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Mel' })).toBeInTheDocument();
     expect(screen.getByText('Cão 2 de 2')).toBeInTheDocument();
-    expect(screen.getByLabelText('Raça')).toHaveAccessibleDescription('Texto muito longo.');
-    expect(screen.getByLabelText('Raça')).toHaveFocus();
+    expect(screen.getByLabelText('Raça *')).toHaveAccessibleDescription('Texto muito longo.');
+    expect(screen.getByLabelText('Raça *')).toHaveFocus();
   });
 
   it('texto longo no comportamento aparece no campo, na validação e na resposta do servidor', async () => {
@@ -191,7 +193,7 @@ describe('erros do envio real (WEB05)', () => {
     await user.click(screen.getByRole('button', { name: 'Continuar · cães' }));
     await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
     await user.type(screen.getByLabelText('Nome do cão *'), 'Thor');
-    const sociability = screen.getByLabelText('É sociável com outros cães?');
+    const sociability = screen.getByLabelText('É sociável com outros cães? *');
     await user.click(sociability);
     // O campo para no limite (08/12): colar mais não passa de 1000 nem dá erro na tela.
     await user.paste('a'.repeat(1001));
@@ -199,11 +201,12 @@ describe('erros do envio real (WEB05)', () => {
     expect(sociability).not.toHaveAccessibleDescription(/Texto muito longo/);
 
     await user.clear(sociability);
+    completeDog();
     await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
     await user.click(screen.getByRole('button', { name: 'Continuar · revisar e enviar' }));
     await user.click(consent());
     await user.click(sendButton());
-    expect(await screen.findByLabelText('Onde costuma dormir?')).toHaveAccessibleDescription(/Texto muito longo/);
+    expect(await screen.findByLabelText('Onde costuma dormir? *')).toHaveAccessibleDescription(/Texto muito longo/);
   });
 
   it('resposta perdida: avisa, não reenvia sozinho, e o reenvio mostra que o link já foi usado', async () => {

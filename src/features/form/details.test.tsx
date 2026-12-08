@@ -6,6 +6,7 @@ import { applyMask, CPF_MASK, formatCpf, formatPhone, PHONE_MASK } from '../../v
 import { LIMITS } from '../../validation/payload';
 import type { PreparedPhoto } from '../photos/prepare';
 import { emptyDraft } from './draft';
+import { completeDog } from '../../test/completeDog';
 import { tutorPayload } from './serialize';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -71,8 +72,8 @@ describe('limite de caracteres nos campos (08/12)', () => {
     await user.click(screen.getByRole('button', { name: 'Continuar · cães' }));
     await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
     expect(screen.getByLabelText('Nome do cão *')).toHaveAttribute('maxLength', '120');
-    expect(screen.getByLabelText('Restrição alimentar ou alergia?')).toHaveAttribute('maxLength', '1000');
-    expect(screen.getByLabelText('Quantidade')).toHaveAttribute('maxLength', '80');
+    expect(screen.getByLabelText('Restrição alimentar ou alergia? *')).toHaveAttribute('maxLength', '1000');
+    expect(screen.getByLabelText('Quantidade *')).toHaveAttribute('maxLength', '80');
   });
 });
 
@@ -87,6 +88,7 @@ describe('foto do cão na lista (08/12)', () => {
     await user.click(screen.getByRole('button', { name: /Adicionar cão/ }));
     await user.type(screen.getByLabelText('Nome do cão *'), 'Thor Bravo');
     if (photo) await user.upload(screen.getByLabelText(/Escolher foto do cão/), new File([new Uint8Array(10)], 'thor.jpg', { type: 'image/jpeg' }));
+    completeDog();
     await user.click(screen.getByRole('button', { name: 'Salvar cão' }));
   }
 
