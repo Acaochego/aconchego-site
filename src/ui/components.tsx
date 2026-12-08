@@ -1,4 +1,5 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode } from 'react';
+import { applyMask, display, type Mask } from '../validation/masks';
 
 export function Header() {
   return (
@@ -41,14 +42,26 @@ type FieldProps = {
   /** Texto de ajuda abaixo do campo (por exemplo, a idade calculada), lido junto com ele. */
   hint?: string | null;
   multiline?: boolean;
+  /** Telefone ou CPF: formata enquanto digita e só aceita números. */
+  mask?: Mask;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & {
     value: string;
     onChange: (value: string) => void;
   };
 
 /** Campo com rótulo em cima e erro embaixo (E1/Campo). O erro é ligado ao campo por aria. */
-export function Field({ label, error, hint, multiline, value, onChange, id, ...rest }: FieldProps) {
+export function Field({ label, error, hint, multiline, mask, value, onChange, id, ...rest }: FieldProps) {
   const autoId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
+  const shown = mask ? display(mask, value) : value;
+  // Depois de formatar, o cursor volta para perto do número que o tutor mexeu.
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (caret.current === null || !input || document.activeElement !== input) return;
+    input.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [shown]);
   const inputId = id ?? autoId;
   const errorId = `${inputId}-error`;
   const hintId = `${inputId}-hint`;
@@ -56,7 +69,7 @@ export function Field({ label, error, hint, multiline, value, onChange, id, ...r
   const common = {
     id: inputId,
     className: 'field__input',
-    value,
+    value: shown,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
   };
@@ -64,9 +77,24 @@ export function Field({ label, error, hint, multiline, value, onChange, id, ...r
     <div className={`field ${error ? 'field--error' : ''}`}>
       <label className="field__label" htmlFor={inputId}>{label}</label>
       {multiline ? (
-        <textarea {...common} placeholder={rest.placeholder} onChange={(e) => onChange(e.target.value)} />
+        <textarea {...common} placeholder={rest.placeholder} maxLength={rest.maxLength} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input {...common} {...rest} onChange={(e) => onChange(e.target.value)} />
+        <input
+          ref={inputRef}
+          {...common}
+          {...rest}
+          onChange={(e) => {
+            if (!mask) return onChange(e.target.value);
+            const next = applyMask(mask, shown, e.target.value, e.target.selectionStart ?? e.target.value.length);
+            caret.current = next.caret;
+            if (next.value === shown) {
+              // Nada mudou (ex.: uma letra): o React volta o texto e o cursor iria para o fim.
+              const input = e.target;
+              queueMicrotask(() => input.setSelectionRange(next.caret, next.caret));
+            }
+            onChange(next.value);
+          }}
+        />
       )}
       {hint && <p className="hint" id={hintId}>{hint}</p>}
       {error && <p className="field__error" id={errorId}>{error}</p>}

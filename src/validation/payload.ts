@@ -7,6 +7,20 @@ import { normalizePhone } from './phone';
 // Cada erro sai com o código do contrato (message) e o caminho no formato do hint do
 // banco (tutor_phone, dogs[1].dog_name), para o site e o banco apontarem o mesmo campo.
 
+/**
+ * Limite de caracteres de cada campo de texto, pelo nome no payload (fields.md). Uma fonte
+ * só: o schema usa estes números e os campos da tela param de aceitar texto neles.
+ */
+export const LIMITS = {
+  tutor_name: 150, tutor_address: 300, emergency_contact_name: 150,
+  dog_name: 120, dog_breed: 120, dog_sociability_dogs: 1000, dog_sociability_people: 1000,
+  dog_incident_history: 1000, dog_boarding_experience: 1000, dog_sleeping_spot: 1000,
+  dog_flea_tick_product: 150, dog_health_conditions: 1000, dog_continuous_medication: 500,
+  veterinarian_name: 150, diet_brand: 150, diet_portion_per_meal: 80, diet_restrictions: 1000,
+  /** Refeições por dia: 1 a 10. */
+  diet_meals_per_day: 2,
+} as const;
+
 const required = (max: number) =>
   z.string({ error: 'required_field' }).trim().min(1, { error: 'required_field' }).max(max, { error: 'field_too_long' });
 
@@ -30,14 +44,14 @@ const blank = (value: string | null | undefined) => !value || value.trim().lengt
 export const tutorShape = {
   invite_code: z.string({ error: 'invite_invalid' }).min(1, { error: 'invite_invalid' }),
   consent_accepted: z.literal(true, { error: 'consent_required' }),
-  tutor_name: required(150),
+  tutor_name: required(LIMITS.tutor_name),
   tutor_phone: phone,
   tutor_cpf: z
     .string({ error: 'invalid_cpf' })
     .refine((value) => normalizeCpf(value) !== undefined, { error: 'invalid_cpf' })
     .nullish(),
-  tutor_address: optionalText(300),
-  emergency_contact_name: optionalText(150),
+  tutor_address: optionalText(LIMITS.tutor_address),
+  emergency_contact_name: optionalText(LIMITS.emergency_contact_name),
   emergency_contact_phone: optionalPhone,
   form_version: z.number({ error: 'invalid_number' }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).optional(),
 };
@@ -85,35 +99,35 @@ const fileSchema = z
 
 export const dogSchema = z
   .strictObject({
-    dog_name: required(120),
-    dog_breed: optionalText(120),
+    dog_name: required(LIMITS.dog_name),
+    dog_breed: optionalText(LIMITS.dog_breed),
     dog_birth_date: pastDate,
     dog_sex: option(['MALE', 'FEMALE'] as const),
     dog_is_neutered: yesNo,
     dog_size: option(['SMALL', 'MEDIUM', 'LARGE'] as const),
     dog_energy_level: option(['LOW', 'MEDIUM', 'HIGH'] as const),
-    dog_sociability_dogs: optionalText(1000),
-    dog_sociability_people: optionalText(1000),
-    dog_incident_history: optionalText(1000),
+    dog_sociability_dogs: optionalText(LIMITS.dog_sociability_dogs),
+    dog_sociability_people: optionalText(LIMITS.dog_sociability_people),
+    dog_incident_history: optionalText(LIMITS.dog_incident_history),
     dog_previously_boarded: yesNo,
-    dog_boarding_experience: optionalText(1000),
-    dog_sleeping_spot: optionalText(1000),
+    dog_boarding_experience: optionalText(LIMITS.dog_boarding_experience),
+    dog_sleeping_spot: optionalText(LIMITS.dog_sleeping_spot),
     dog_separation_anxiety: yesNo,
     dog_uses_repellent_collar: yesNo,
-    dog_flea_tick_product: optionalText(150),
+    dog_flea_tick_product: optionalText(LIMITS.dog_flea_tick_product),
     dog_flea_tick_last_dose: pastDate,
     dog_last_deworming: pastDate,
-    dog_health_conditions: optionalText(1000),
-    dog_continuous_medication: optionalText(500),
-    veterinarian_name: optionalText(150),
+    dog_health_conditions: optionalText(LIMITS.dog_health_conditions),
+    dog_continuous_medication: optionalText(LIMITS.dog_continuous_medication),
+    veterinarian_name: optionalText(LIMITS.veterinarian_name),
     veterinarian_phone: optionalPhone,
     diet_type: option(['DRY', 'WET', 'NATURAL', 'MIXED'] as const),
-    diet_brand: optionalText(150),
+    diet_brand: optionalText(LIMITS.diet_brand),
     diet_meals_per_day: z
       .number({ error: 'invalid_number' }).int({ error: 'invalid_number' }).min(1, { error: 'invalid_number' }).max(10, { error: 'invalid_number' })
       .nullish(),
-    diet_portion_per_meal: optionalText(80),
-    diet_restrictions: optionalText(1000),
+    diet_portion_per_meal: optionalText(LIMITS.diet_portion_per_meal),
+    diet_restrictions: optionalText(LIMITS.diet_restrictions),
     diet_allows_treats: yesNo,
     files: z.array(fileSchema).nullish(),
   })

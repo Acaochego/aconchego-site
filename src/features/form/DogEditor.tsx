@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { DietType, DogDraft, DogSex, DogSize, EnergyLevel } from '../../domain/types';
 import { ageFrom, todayInSaoPaulo } from '../../validation/dates';
 import { messageFor } from '../../validation/messages';
-import { dogSchema, issuesOf } from '../../validation/payload';
+import { dogSchema, issuesOf, LIMITS } from '../../validation/payload';
+import { PHONE_MASK } from '../../validation/masks';
 import { Choice, Field } from '../../ui/components';
 import { PhotoFields } from '../photos/PhotoFields';
 import type { PhotoUploads } from '../photos/usePhotoUploads';
@@ -80,9 +81,9 @@ export function DogEditor({
       <h1 className="h1">{dog.name.trim() || 'Novo cão'}</h1>
 
       <h2 className="section-title">Identificação</h2>
-      <Field id="dog_name" label="Nome do cão *" value={dog.name} onChange={text('name')} error={errors.dog_name} />
+      <Field id="dog_name" maxLength={LIMITS.dog_name} label="Nome do cão *" value={dog.name} onChange={text('name')} error={errors.dog_name} />
       <div className="row">
-        <Field id="dog_breed" label="Raça" placeholder="Ex.: SRD" value={dog.breed} onChange={text('breed')} error={errors.dog_breed} />
+        <Field id="dog_breed" maxLength={LIMITS.dog_breed} label="Raça" placeholder="Ex.: SRD" value={dog.breed} onChange={text('breed')} error={errors.dog_breed} />
         <Field id="dog_birth_date" label="Nascimento" type="date" max={todayInSaoPaulo()} hint={age ? `Idade: ${age}` : null}
           value={dog.birthDate} onChange={text('birthDate')} error={errors.dog_birth_date} />
       </div>
@@ -95,15 +96,15 @@ export function DogEditor({
       <h2 className="section-title">Saúde</h2>
       <Choice label="Usa coleira repelente?" value={dog.usesRepellentCollar} options={YES_NO} onChange={(usesRepellentCollar) => update({ usesRepellentCollar })} />
       <div className="row">
-        <Field id="dog_flea_tick_product" label="Antipulgas" placeholder="Ex.: Simparic" value={dog.fleaTickProduct} onChange={text('fleaTickProduct')} error={errors.dog_flea_tick_product} />
+        <Field id="dog_flea_tick_product" maxLength={LIMITS.dog_flea_tick_product} label="Antipulgas" placeholder="Ex.: Simparic" value={dog.fleaTickProduct} onChange={text('fleaTickProduct')} error={errors.dog_flea_tick_product} />
         <Field id="dog_flea_tick_last_dose" label="Última dose" type="date" max={todayInSaoPaulo()} value={dog.fleaTickLastDose} onChange={text('fleaTickLastDose')} error={errors.dog_flea_tick_last_dose} />
       </div>
       <Field id="dog_last_deworming" label="Última vermifugação" type="date" max={todayInSaoPaulo()} value={dog.lastDeworming} onChange={text('lastDeworming')} error={errors.dog_last_deworming} />
-      <Field id="dog_health_conditions" label="Comorbidade ou condição especial?" placeholder="Não tem" multiline value={dog.healthConditions} onChange={text('healthConditions')} error={errors.dog_health_conditions} />
-      <Field id="dog_continuous_medication" label="Usa remédio contínuo? Qual?" placeholder="Não usa" value={dog.continuousMedication} onChange={text('continuousMedication')} error={errors.dog_continuous_medication} />
+      <Field id="dog_health_conditions" maxLength={LIMITS.dog_health_conditions} label="Comorbidade ou condição especial?" placeholder="Não tem" multiline value={dog.healthConditions} onChange={text('healthConditions')} error={errors.dog_health_conditions} />
+      <Field id="dog_continuous_medication" maxLength={LIMITS.dog_continuous_medication} label="Usa remédio contínuo? Qual?" placeholder="Não usa" value={dog.continuousMedication} onChange={text('continuousMedication')} error={errors.dog_continuous_medication} />
       <div className="row">
-        <Field id="veterinarian_name" label="Veterinário" value={dog.veterinarianName} onChange={text('veterinarianName')} error={errors.veterinarian_name} />
-        <Field id="veterinarian_phone" label="Telefone" type="tel" inputMode="tel" value={dog.veterinarianPhone} onChange={text('veterinarianPhone')} error={errors.veterinarian_phone} />
+        <Field id="veterinarian_name" maxLength={LIMITS.veterinarian_name} label="Veterinário" value={dog.veterinarianName} onChange={text('veterinarianName')} error={errors.veterinarian_name} />
+        <Field id="veterinarian_phone" mask={PHONE_MASK} label="Telefone" type="tel" inputMode="tel" value={dog.veterinarianPhone} onChange={text('veterinarianPhone')} error={errors.veterinarian_phone} />
       </div>
       {previousVet && !dog.veterinarianName && !dog.veterinarianPhone && (
         <button className="button button--small" type="button" onClick={() => update({ veterinarianName: previousVet.name, veterinarianPhone: previousVet.phone })}>
@@ -113,24 +114,24 @@ export function DogEditor({
 
       <h2 className="section-title">Alimentação</h2>
       <Choice label="Tipo" value={dog.dietType} options={DIET} onChange={(dietType) => update({ dietType })} />
-      <Field id="diet_brand" label="Marca" value={dog.dietBrand} onChange={text('dietBrand')} error={errors.diet_brand} />
+      <Field id="diet_brand" maxLength={LIMITS.diet_brand} label="Marca" value={dog.dietBrand} onChange={text('dietBrand')} error={errors.diet_brand} />
       <div className="row">
-        <Field id="diet_meals_per_day" label="Refeições por dia" inputMode="numeric" placeholder="1 a 10" value={dog.dietMealsPerDay} onChange={text('dietMealsPerDay')} error={errors.diet_meals_per_day} />
-        <Field id="diet_portion_per_meal" label="Quantidade" placeholder="Ex.: 120 g" value={dog.dietPortionPerMeal} onChange={text('dietPortionPerMeal')} error={errors.diet_portion_per_meal} />
+        <Field id="diet_meals_per_day" maxLength={LIMITS.diet_meals_per_day} label="Refeições por dia" inputMode="numeric" placeholder="1 a 10" value={dog.dietMealsPerDay} onChange={text('dietMealsPerDay')} error={errors.diet_meals_per_day} />
+        <Field id="diet_portion_per_meal" maxLength={LIMITS.diet_portion_per_meal} label="Quantidade" placeholder="Ex.: 120 g" value={dog.dietPortionPerMeal} onChange={text('dietPortionPerMeal')} error={errors.diet_portion_per_meal} />
       </div>
-      <Field id="diet_restrictions" label="Restrição alimentar ou alergia?" multiline value={dog.dietRestrictions} onChange={text('dietRestrictions')} error={errors.diet_restrictions} />
+      <Field id="diet_restrictions" maxLength={LIMITS.diet_restrictions} label="Restrição alimentar ou alergia?" multiline value={dog.dietRestrictions} onChange={text('dietRestrictions')} error={errors.diet_restrictions} />
       <Choice label="Pode receber petiscos?" value={dog.dietAllowsTreats} options={YES_NO} onChange={(dietAllowsTreats) => update({ dietAllowsTreats })} />
 
       <h2 className="section-title">Comportamento</h2>
       <Choice label="Nível de energia" value={dog.energyLevel} options={ENERGY} onChange={(energyLevel) => update({ energyLevel })} />
-      <Field id="dog_sociability_dogs" label="É sociável com outros cães?" multiline value={dog.sociabilityDogs} onChange={text('sociabilityDogs')} error={errors.dog_sociability_dogs} />
-      <Field id="dog_sociability_people" label="E com pessoas (adultos e crianças)?" multiline value={dog.sociabilityPeople} onChange={text('sociabilityPeople')} error={errors.dog_sociability_people} />
-      <Field id="dog_incident_history" label="Histórico de brigas, agressividade ou fugas?" multiline value={dog.incidentHistory} onChange={text('incidentHistory')} error={errors.dog_incident_history} />
+      <Field id="dog_sociability_dogs" maxLength={LIMITS.dog_sociability_dogs} label="É sociável com outros cães?" multiline value={dog.sociabilityDogs} onChange={text('sociabilityDogs')} error={errors.dog_sociability_dogs} />
+      <Field id="dog_sociability_people" maxLength={LIMITS.dog_sociability_people} label="E com pessoas (adultos e crianças)?" multiline value={dog.sociabilityPeople} onChange={text('sociabilityPeople')} error={errors.dog_sociability_people} />
+      <Field id="dog_incident_history" maxLength={LIMITS.dog_incident_history} label="Histórico de brigas, agressividade ou fugas?" multiline value={dog.incidentHistory} onChange={text('incidentHistory')} error={errors.dog_incident_history} />
       <Choice label="Já ficou em hotel, creche ou com cuidador?" value={dog.previouslyBoarded} options={YES_NO} onChange={(previouslyBoarded) => update({ previouslyBoarded })} />
       {dog.previouslyBoarded === true && (
-        <Field id="dog_boarding_experience" label="Como foi a experiência?" multiline value={dog.boardingExperience} onChange={text('boardingExperience')} error={errors.dog_boarding_experience} />
+        <Field id="dog_boarding_experience" maxLength={LIMITS.dog_boarding_experience} label="Como foi a experiência?" multiline value={dog.boardingExperience} onChange={text('boardingExperience')} error={errors.dog_boarding_experience} />
       )}
-      <Field id="dog_sleeping_spot" label="Onde costuma dormir?" value={dog.sleepingSpot} onChange={text('sleepingSpot')} error={errors.dog_sleeping_spot} />
+      <Field id="dog_sleeping_spot" maxLength={LIMITS.dog_sleeping_spot} label="Onde costuma dormir?" value={dog.sleepingSpot} onChange={text('sleepingSpot')} error={errors.dog_sleeping_spot} />
       <Choice label="Tem ansiedade de separação?" value={dog.separationAnxiety} options={YES_NO} onChange={(separationAnxiety) => update({ separationAnxiety })} />
 
       <button className="button" type="submit">Salvar cão</button>

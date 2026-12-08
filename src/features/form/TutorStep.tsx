@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TutorDraft } from '../../domain/types';
 import { messageFor } from '../../validation/messages';
-import { fieldErrorsOf, tutorSchema } from '../../validation/payload';
+import { fieldErrorsOf, tutorSchema, LIMITS } from '../../validation/payload';
+import { CPF_MASK, PHONE_MASK } from '../../validation/masks';
 import { Field } from '../../ui/components';
 import { tutorPayload } from './serialize';
 
@@ -64,17 +65,17 @@ export function TutorStep({
       </section>
 
       <h2 className="section-title">Seus dados</h2>
-      <Field id="tutor_name" label="Nome completo *" autoComplete="name" value={tutor.name} onChange={set('name')} error={shown.tutor_name} />
-      <Field id="tutor_phone" label="Telefone (WhatsApp) *" type="tel" inputMode="tel" autoComplete="tel" placeholder="(61) 9xxxx-xxxx"
+      <Field id="tutor_name" maxLength={LIMITS.tutor_name} label="Nome completo *" autoComplete="name" value={tutor.name} onChange={set('name')} error={shown.tutor_name} />
+      <Field id="tutor_phone" mask={PHONE_MASK} label="Telefone (WhatsApp) *" type="tel" inputMode="tel" autoComplete="tel" placeholder="(61) 9xxxx-xxxx"
         value={tutor.phone} onChange={set('phone')} error={shown.tutor_phone} />
-      <Field id="tutor_cpf" label="CPF (opcional)" inputMode="numeric" placeholder="000.000.000-00" value={tutor.cpf} onChange={set('cpf')} error={shown.tutor_cpf} />
-      <Field id="tutor_address" label="Endereço (opcional)" autoComplete="street-address" placeholder="Rua, número, bairro"
+      <Field id="tutor_cpf" mask={CPF_MASK} label="CPF (opcional)" inputMode="numeric" placeholder="000.000.000-00" value={tutor.cpf} onChange={set('cpf')} error={shown.tutor_cpf} />
+      <Field id="tutor_address" maxLength={LIMITS.tutor_address} label="Endereço (opcional)" autoComplete="street-address" placeholder="Rua, número, bairro"
         value={tutor.address} onChange={set('address')} error={shown.tutor_address} />
 
       <h2 className="section-title">Contato de emergência (opcional)</h2>
       <div className="row">
-        <Field id="emergency_contact_name" label="Nome" value={tutor.emergencyName} onChange={set('emergencyName')} error={shown.emergency_contact_name} />
-        <Field id="emergency_contact_phone" label="Telefone" type="tel" inputMode="tel" placeholder="(61) 9xxxx-xxxx"
+        <Field id="emergency_contact_name" maxLength={LIMITS.emergency_contact_name} label="Nome" value={tutor.emergencyName} onChange={set('emergencyName')} error={shown.emergency_contact_name} />
+        <Field id="emergency_contact_phone" mask={PHONE_MASK} label="Telefone" type="tel" inputMode="tel" placeholder="(61) 9xxxx-xxxx"
           value={tutor.emergencyPhone} onChange={set('emergencyPhone')} error={shown.emergency_contact_phone} />
       </div>
       <p className="hint">Se preencher um, preencha os dois.</p>

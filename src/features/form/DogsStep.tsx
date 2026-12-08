@@ -10,9 +10,11 @@ function initials(name: string): string {
 
 /** W03 · Cães da família: 1 a 10, na ordem em que foram cadastrados. */
 export function DogsStep({
-  dogs, invalid, onEdit, onAdd, onNext, onBack, error,
+  dogs, invalid, photoOf = () => null, onEdit, onAdd, onNext, onBack, error,
 }: {
   dogs: DogDraft[];
+  /** Miniatura da foto do cão já escolhida, se houver (some ao recarregar a página). */
+  photoOf?: (dog: DogDraft) => string | null;
   /** localIds dos cães com erro (aparecem marcados). */
   invalid: Set<string>;
   onEdit: (index: number) => void;
@@ -29,9 +31,13 @@ export function DogsStep({
 
       {dogs.map((dog, index) => (
         <div key={dog.localId} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, outline: invalid.has(dog.localId) ? '1.5px solid var(--state-danger)' : undefined }}>
-          <span aria-hidden style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--brand-teal-soft)', color: 'var(--brand-teal-dark)', display: 'grid', placeItems: 'center', fontWeight: 800 }}>
-            {initials(dog.name)}
-          </span>
+          {photoOf(dog) ? (
+            <img src={photoOf(dog)!} alt="" style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+          ) : (
+            <span aria-hidden style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--brand-teal-soft)', color: 'var(--brand-teal-dark)', display: 'grid', placeItems: 'center', fontWeight: 800, flexShrink: 0 }}>
+              {initials(dog.name)}
+            </span>
+          )}
           <span style={{ flex: 1, minWidth: 0 }}>
             <strong>{dog.name || 'Sem nome'}</strong>
             <br />
