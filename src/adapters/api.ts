@@ -1,4 +1,4 @@
-import type { InviteCheck, SubmitResult, UploadedPhoto } from '../domain/types';
+import type { InviteCheck, PublicLinkState, PublicStart, SubmitResult, UploadedPhoto } from '../domain/types';
 import type { RegistrationPayload } from '../validation/payload';
 
 /**
@@ -9,6 +9,10 @@ import type { RegistrationPayload } from '../validation/payload';
 export interface RegistrationApi {
   /** Confere o link ao abrir o formulário (função registration-invite). */
   checkInvite(code: string): Promise<InviteCheck>;
+  /** Confere o link público ao abrir (função public-link, check). Não cria nada. */
+  checkPublicLink(code: string): Promise<PublicLinkState>;
+  /** Começa um cadastro pelo link público (public-link, start): dali em diante, o convite é usado como os outros. */
+  startPublic(code: string): Promise<PublicStart>;
   /** Envia o formulário (função submit-registration). */
   submit(payload: RegistrationPayload): Promise<SubmitResult>;
   /**

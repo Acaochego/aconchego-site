@@ -5,7 +5,7 @@
 /** Vira true quando a Duda aprovar o texto. Até lá, a página mostra que é rascunho. */
 export const PRIVACY_REVIEWED = true;
 
-export const PRIVACY_UPDATED_AT = '03/12/2026';
+export const PRIVACY_UPDATED_AT = '21/12/2026';
 
 export const PRIVACY_SECTIONS: ReadonlyArray<{ title: string; paragraphs: readonly string[] }> = [
   {
@@ -18,6 +18,7 @@ export const PRIVACY_SECTIONS: ReadonlyArray<{ title: string; paragraphs: readon
     title: 'O que coletamos',
     paragraphs: [
       'Seus dados de contato (nome, telefone e, se quiser, CPF, endereço e contato de emergência) e os dados dos seus cães: identificação, saúde, alimentação, comportamento e fotos opcionais (do cão e do cartão de vacina).',
+      'Se você enviar o cadastro pelo link público do hotel, o seu aparelho guarda por 30 dias o nome dos cães e a data do envio, só para avisar que você já se cadastrou.',
       'Usamos esses dados só para atender os seus cães no hotel e na creche e para falar com você.',
     ],
   },

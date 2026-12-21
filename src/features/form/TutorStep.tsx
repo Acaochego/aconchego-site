@@ -24,13 +24,15 @@ const ORDER = ['tutor_name', 'tutor_phone', 'tutor_cpf', 'tutor_address', 'emerg
 
 /** W02 · Dados do tutor. Os valores ficam no rascunho do formulário: nada se perde ao voltar. */
 export function TutorStep({
-  tutor, onChange, onNext, serverErrors = {},
+  tutor, onChange, onNext, serverErrors = {}, starting = 'idle',
 }: {
   tutor: TutorDraft;
   onChange: (tutor: TutorDraft) => void;
   onNext: () => void;
   /** Erros que vieram do servidor (WEB05), já com a mensagem. */
   serverErrors?: FieldErrors;
+  /** Link público: o cadastro começa no servidor ao continuar. */
+  starting?: 'idle' | 'starting' | 'failed';
 }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const touched = useRef(false);
@@ -80,7 +82,13 @@ export function TutorStep({
       </div>
       <p className="hint">Se preencher um, preencha os dois.</p>
 
-      <button className="button" type="submit">Continuar · cães</button>
+      {starting === 'failed' && (
+        <div className="notice notice--danger" role="alert">
+          <p className="notice__title" style={{ color: 'inherit' }}>Não foi possível continuar agora.</p>
+          <p style={{ margin: 0 }}>O que você digitou continua aqui. Confira a internet e tente de novo.</p>
+        </div>
+      )}
+      <button className="button" type="submit" disabled={starting === 'starting'}>{starting === 'starting' ? 'Aguarde…' : 'Continuar · cães'}</button>
     </form>
   );
 }

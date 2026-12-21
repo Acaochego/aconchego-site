@@ -124,6 +124,15 @@ export function usePhotoUploads({
     }
   }, [set]);
 
+  /** O convite venceu (link público): as fotos que subiram ou estavam subindo eram dele. */
+  const expireAll = useCallback(() => {
+    for (const [localId, entry] of live.current) {
+      if (entry.status.kind === 'failed') continue;
+      live.current.set(localId, { ...entry, status: { kind: 'failed', message: 'Esta foto precisa ser enviada de novo.', canRetry: entry.file !== null } });
+    }
+    setRuntime(Object.fromEntries(live.current));
+  }, []);
+
   const statusOf = useCallback((photo: PhotoDraft): PhotoStatus => {
     const entry = runtime[photo.localId];
     if (entry) return entry.status;
@@ -140,7 +149,7 @@ export function usePhotoUploads({
     return status.kind === 'done' ? { ...photo, storageKey: status.storageKey, mimeType: status.mimeType } : { ...photo, storageKey: null, mimeType: null };
   }, [statusOf]);
 
-  return { add, retry, remove, markFailed, statusOf, previewOf, resolve };
+  return { add, retry, remove, markFailed, expireAll, statusOf, previewOf, resolve };
 }
 
 export type PhotoUploads = ReturnType<typeof usePhotoUploads>;

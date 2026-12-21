@@ -8,6 +8,12 @@ export type InviteCheck =
   | { state: 'open'; expiresAt: string | null }
   | { state: Exclude<InviteState, 'open'> };
 
+/** Estado do link público. `invalid`: não existe, foi trocado ou excluído. `limit`: 100 cadastros no dia. */
+export type PublicLinkState = 'open' | 'paused' | 'limit' | 'invalid';
+
+/** Começar um cadastro pelo link público: o convite automático (24 h), ou por que não deu. */
+export type PublicStart = { state: 'open'; inviteCode: string } | { state: Exclude<PublicLinkState, 'open'> };
+
 /** Erro no formato do contrato ({ code, message, hint }), já traduzido pelo adapter. */
 export type ContractError = {
   code: string;

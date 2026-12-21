@@ -1,4 +1,4 @@
-import type { InviteCheck, SubmitResult, UploadedPhoto } from '../../domain/types';
+import type { InviteCheck, PublicLinkState, PublicStart, SubmitResult, UploadedPhoto } from '../../domain/types';
 import type { RegistrationApi } from '../api';
 import { ContractFailure, contractErrorOf } from '../errors';
 import type { RegistrationPayload } from '../../validation/payload';
@@ -8,6 +8,11 @@ type SubmitResponseDto = { request_id: string; dogs: Array<{ position: number; r
 
 /** Resposta de r2-upload-url (registration.md › Upload de fotos). */
 type UploadUrlDto = { storage_key: string; upload_url: string; expires_in: number; headers: Record<string, string> };
+
+/** Erros da public-link que são um estado do link (registration.md › Link público). */
+const PUBLIC_STATE: Record<string, Exclude<PublicLinkState, 'open'>> = {
+  public_link_invalid: 'invalid', public_link_paused: 'paused', public_link_limit: 'limit',
+};
 
 /**
  * Edge Functions do Supabase, só com a chave PUBLICÁVEL (o site nunca tem secret key,
@@ -40,7 +45,27 @@ export function supabaseApi(
     }
   };
 
+  /** Chama a public-link: a resposta, ou o estado em que o link está fechado. */
+  const callPublicLink = async (action: 'check' | 'start', code: string): Promise<Response | Exclude<PublicLinkState, 'open'>> => {
+    const res = await call('public-link', { action, public_code: code });
+    if (res.ok) return res;
+    const error = await contractErrorOf(res);
+    const state = PUBLIC_STATE[error.message];
+    if (state) return state;
+    throw new ContractFailure(error);
+  };
+
   return {
+    async checkPublicLink(code): Promise<PublicLinkState> {
+      const res = await callPublicLink('check', code);
+      return typeof res === 'string' ? res : 'open';
+    },
+    async startPublic(code): Promise<PublicStart> {
+      const res = await callPublicLink('start', code);
+      if (typeof res === 'string') return { state: res };
+      const body = (await res.json()) as { invite_code: string };
+      return { state: 'open', inviteCode: body.invite_code };
+    },
     async checkInvite(code) {
       const res = await call('registration-invite', { invite_code: code });
       if (res.ok) {
