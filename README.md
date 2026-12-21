@@ -1,6 +1,6 @@
 # Aconchego · site do tutor
 
-Formulário de cadastro do tutor, aberto só por um link de convite do hotel (`/cadastro?c={code}`, D72). Fala com o Supabase pelas Edge Functions (`registration-invite`, `r2-upload-url`, `submit-registration`), só com a **chave pública**. O tutor não tem login e não lê nenhuma tabela (RN07).
+Formulário de cadastro do tutor, aberto só por um link do hotel: o de convite, um por pessoa (`/cadastro?c={code}`, D72), ou o público, que serve para todos (`/cadastro?p={code}`). Fala com o Supabase pelas Edge Functions (`registration-invite`, `public-link`, `r2-upload-url`, `submit-registration`), só com a **chave pública**. O tutor não tem login e não lê nenhuma tabela (RN07).
 
 Os contratos (campos, erros e fixtures) ficam no repo [`Acaochego/aconchego-ios`](https://github.com/Acaochego/aconchego-ios), em `docs/contracts/`. Ele é a fonte da verdade: mudança de contrato é PR lá e depois uma nova cópia aqui.
 
@@ -14,7 +14,7 @@ npm run typecheck
 npm run build      # gera dist/ (deploy na VPS: WEB08)
 ```
 
-Sem `.env.local`, o site roda em **modo demonstração** (sem rede). Links de exemplo: `?c=demo-aberto`, `?c=demo-usado`, `?c=demo-expirado`, `?c=demo-cancelado` e os códigos de `fixtures/registration/invites.json`.
+Sem `.env.local`, o site roda em **modo demonstração** (sem rede). Links de exemplo: `?c=demo-aberto`, `?c=demo-usado`, `?c=demo-expirado`, `?c=demo-cancelado` e os códigos de `fixtures/registration/invites.json`. Link público: `?p=demo-publico`, `?p=demo-pausado` e `?p=demo-limite`.
 
 Para falar com o Supabase, copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`). **O build falha com secret key** (`sb_secret_…`) ou chave JWT antiga.
 
@@ -27,6 +27,12 @@ O texto fica em `src/features/privacy/privacyText.ts`. Enquanto `PRIVACY_REVIEWE
 ## Rascunho do formulário
 
 O que o tutor digita fica no `sessionStorage` **desta aba** (por link de convite): recarregar a página ou o celular descarregar a aba não perde nada. Some ao fechar a aba e é apagado no envio. **Fechar o Safari ou abrir o link de novo pelo WhatsApp começa um rascunho vazio**: o navegador trata como uma aba nova. É de propósito (04/12, WEB07): os dados do tutor (CPF, endereço) não ficam guardados no celular depois que ele sai do site. Das fotos, guarda só a chave no R2 das que já subiram, nunca o arquivo. A etapa vai para o histórico do navegador, então o "voltar" do celular volta uma etapa, e sair da página com dado preenchido pede confirmação.
+
+## Link público
+
+Abrir o link só confere o estado (`public-link`, `check`): pausado, limite do dia ou inválido têm tela própria. O cadastro começa no servidor quando o tutor sai da 1ª etapa (`start`), que devolve um convite de 24 h; dali em diante, fotos e envio são iguais aos do link de convite. O código desse convite fica no `sessionStorage` da aba, então recarregar a página volta para o mesmo cadastro, mesmo com o link pausado. Se o convite vence no meio, o site começa outro e mantém o texto; só as fotos precisam subir de novo.
+
+Depois do envio, o `localStorage` guarda por 30 dias **só o nome dos cães e a data**, para o aviso "Cadastro já enviado" naquele aparelho. O site nunca diz se um telefone ou CPF já é de um cliente.
 
 ## Fotos (WEB06)
 
