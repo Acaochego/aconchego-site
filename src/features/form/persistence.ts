@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 import type { RegistrationDraft } from '../../domain/types';
 import { emptyDog, emptyDraft } from './draft';
 
-// O rascunho fica no sessionStorage DESTA aba (por link): recarregar a página ou o
+// O rascunho fica no sessionStorage DESTA aba (por link, de convite ou público): recarregar a página ou o
 // navegador descarregar a aba ao trocar de app não perde o que o tutor digitou.
 // Some ao fechar a aba e no envio. Das fotos, guarda só a chave das que já subiram
 // (nunca o arquivo). Se o armazenamento
 // não estiver disponível (aba anônima, bloqueado), o formulário segue sem ele.
-const key = (inviteCode: string) => `aconchego:rascunho:${inviteCode}`;
+const key = (linkCode: string) => `aconchego:rascunho:${linkCode}`;
 
-export function loadDraft(inviteCode: string): RegistrationDraft | null {
+export function loadDraft(linkCode: string): RegistrationDraft | null {
   try {
-    const raw = sessionStorage.getItem(key(inviteCode));
+    const raw = sessionStorage.getItem(key(linkCode));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as RegistrationDraft;
     if (!parsed || !parsed.tutor || !Array.isArray(parsed.dogs)) return null;
@@ -22,18 +22,23 @@ export function loadDraft(inviteCode: string): RegistrationDraft | null {
   }
 }
 
-export function saveDraft(inviteCode: string, draft: RegistrationDraft): void {
+export function saveDraft(linkCode: string, draft: RegistrationDraft): void {
   try {
     const dogs = draft.dogs.map((dog) => ({ ...dog, photos: dog.photos.filter((photo) => photo.storageKey) }));
-    sessionStorage.setItem(key(inviteCode), JSON.stringify({ ...draft, dogs }));
+    sessionStorage.setItem(key(linkCode), JSON.stringify({ ...draft, dogs }));
   } catch {
     // sem armazenamento: segue só em memória
   }
 }
 
-export function clearDraft(inviteCode: string): void {
+/** As fotos já enviadas eram de um convite que venceu: as chaves não servem no convite novo. */
+export function withoutPhotoKeys(draft: RegistrationDraft): RegistrationDraft {
+  return { ...draft, dogs: draft.dogs.map((dog) => ({ ...dog, photos: dog.photos.map((photo) => ({ ...photo, storageKey: null, mimeType: null })) })) };
+}
+
+export function clearDraft(linkCode: string): void {
   try {
-    sessionStorage.removeItem(key(inviteCode));
+    sessionStorage.removeItem(key(linkCode));
   } catch {
     // nada a limpar
   }

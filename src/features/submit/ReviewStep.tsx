@@ -1,5 +1,5 @@
 import type { RegistrationDraft } from '../../domain/types';
-import { PRIVACY_PATH } from '../../site';
+import { hotelWhatsAppUrl, PRIVACY_PATH } from '../../site';
 
 const SIZE_LABEL = { SMALL: 'P', MEDIUM: 'M', LARGE: 'G' } as const;
 
@@ -15,17 +15,18 @@ function Row({ label, value }: { label: string; value: string }) {
  * chamado (consent_required). Depois de um erro, os dados continuam aqui para corrigir.
  */
 export function ReviewStep({
-  draft, consentError, failure, sending, onConsentChange, onEditTutor, onEditDogs, onSubmit,
+  draft, consentError, failure, sending, onConsentChange, onEditTutor, onEditDogs, onSubmit, whatsAppUrl = hotelWhatsAppUrl(),
 }: {
   draft: RegistrationDraft;
   consentError: string | null;
   /** Erro que não é de um campo (sem internet, erro do servidor…), já com o texto. */
-  failure: { title: string; detail: string } | null;
+  failure: { title: string; detail: string; whatsApp?: boolean } | null;
   sending: boolean;
   onConsentChange: (accepted: boolean) => void;
   onEditTutor: () => void;
   onEditDogs: () => void;
   onSubmit: () => void;
+  whatsAppUrl?: string | null;
 }) {
   const { tutor, dogs } = draft;
   const emergency = tutor.emergencyName.trim() ? `${tutor.emergencyName.trim()} · ${tutor.emergencyPhone.trim()}` : 'não informado';
@@ -80,6 +81,9 @@ export function ReviewStep({
           <p className="notice__title" style={{ color: 'inherit' }}>{failure.title}</p>
           <p style={{ margin: 0 }}>{failure.detail}</p>
         </div>
+      )}
+      {failure?.whatsApp && whatsAppUrl && (
+        <a className="button button--link" href={whatsAppUrl} target="_blank" rel="noreferrer">Falar com o hotel pelo WhatsApp</a>
       )}
 
       <button className="button" type="submit" disabled={sending}>{sending ? 'Enviando…' : 'Enviar cadastro'}</button>

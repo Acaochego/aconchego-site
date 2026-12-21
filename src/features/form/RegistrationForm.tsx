@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RegistrationApi } from '../../adapters/api';
 import { MAX_DOGS, type DogDraft, type RegistrationDraft } from '../../domain/types';
-import { LinkStatusScreen } from '../invite/LinkStatusScreen';
-import { submitFailureOf, type SubmitFailure } from '../submit/outcome';
+import { LinkStatusScreen, type ClosedState } from '../invite/LinkStatusScreen';
+import { clearInvite, saveInvite, saveSent } from '../invite/publicSession';
+import { GENERIC, submitFailureOf, type SubmitFailure } from '../submit/outcome';
 import { ReviewStep } from '../submit/ReviewStep';
 import { SuccessScreen } from '../submit/SuccessScreen';
 import { messageFor } from '../../validation/messages';
@@ -10,7 +11,7 @@ import { Steps } from '../../ui/components';
 import { DogEditor, validateDog } from './DogEditor';
 import { DogsStep } from './DogsStep';
 import { emptyDog, emptyDraft } from './draft';
-import { clearDraft, isDirty, loadDraft, saveDraft, useLeaveWarning, useStepHistory } from './persistence';
+import { clearDraft, isDirty, loadDraft, saveDraft, useLeaveWarning, useStepHistory, withoutPhotoKeys } from './persistence';
 import { sentPhotos, toPayload } from './serialize';
 import { usePhotoUploads, type Prepare } from '../photos/usePhotoUploads';
 import { TutorStep, type FieldErrors } from './TutorStep';
@@ -20,19 +21,41 @@ type Editing = { index: number; dog: DogDraft; isNew: boolean; errors: FieldErro
 type Submission =
   | { kind: 'idle' }
   | { kind: 'sending' }
-  | { kind: 'failed'; title: string; detail: string }
+  | { kind: 'failed'; title: string; detail: string; whatsApp?: boolean }
   | { kind: 'done'; tutorName: string; dogNames: string[] }
-  | { kind: 'closed'; state: 'invalid' | 'used' | 'expired' };
+  | { kind: 'closed'; state: ClosedState };
+
+/** Começo do cadastro (link público): pedindo o convite, ou a internet falhou. */
+type Starting = 'idle' | 'starting' | 'failed';
 
 /**
  * O formulário em três etapas (Tutor · Cães · Enviar). O rascunho fica num estado só, e
  * também na aba (sessionStorage): nada se perde ao voltar, avançar, recarregar ou receber
  * erro do servidor. O "voltar" do navegador volta uma etapa (ou fecha o editor do cão), e
  * sair da página com dado preenchido pede confirmação. A 3ª etapa revisa, pede o aceite e envia.
+ *
+ * No link público (`publicLink`), o convite nasce ao sair da 1ª etapa e vale 24 h. Se vencer
+ * no meio, começa outro: o texto fica, e só as fotos precisam subir de novo.
  */
-export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: string; api: RegistrationApi; prepare?: Prepare }) {
-  const { step, forward, back } = useStepHistory<0 | 1 | 2>(0);
-  const [draft, setDraft] = useState<RegistrationDraft>(() => loadDraft(inviteCode) ?? emptyDraft());
+export function RegistrationForm({ inviteCode: initialInvite, api, prepare, publicLink }: {
+  /** null só no link público, antes de começar. */
+  inviteCode: string | null;
+  api: RegistrationApi;
+  prepare?: Prepare;
+  publicLink?: { code: string; restart: () => void };
+}) {
+  const [invite, setInvite] = useState(initialInvite);
+  const inviteCode = invite ?? '';
+  /** O rascunho é do link que a pessoa abriu: no público, continua o mesmo se o convite mudar. */
+  const draftKey = publicLink?.code ?? inviteCode;
+  const { step: historyStep, forward, back } = useStepHistory<0 | 1 | 2>(0);
+  const step = invite ? historyStep : 0; // sem convite, as outras etapas não funcionam
+  const [starting, setStarting] = useState<Starting>('idle');
+  const [draft, setDraft] = useState<RegistrationDraft>(() => {
+    const saved = loadDraft(draftKey);
+    if (!saved) return emptyDraft();
+    return invite ? saved : withoutPhotoKeys(saved);
+  });
   const [editing, setEditing] = useState<Editing | null>(null);
   const [dogsError, setDogsError] = useState<string | null>(null);
   const [invalidDogs, setInvalidDogs] = useState<Set<string>>(new Set());
@@ -43,11 +66,57 @@ export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: str
   const sendingRef = useRef(false);
   const finished = submission.kind === 'done' || submission.kind === 'closed';
 
-  const onInviteClosed = useCallback((state: 'invalid' | 'used' | 'expired') => {
-    clearDraft(inviteCode);
+  const publicCode = publicLink?.code;
+  const close = useCallback((state: ClosedState) => {
+    // Pausado e limite passam: o rascunho fica para quando o link voltar.
+    if (state !== 'paused' && state !== 'limit') {
+      clearDraft(draftKey);
+      if (publicCode) clearInvite(publicCode);
+    }
     setSubmission({ kind: 'closed', state });
-  }, [inviteCode]);
+  }, [draftKey, publicCode]);
+
+  const startingRef = useRef<Promise<boolean> | null>(null);
+  /** Pede um convite do link público. Duas chamadas ao mesmo tempo viram uma. false = o link fechou. */
+  const start = useCallback((code: string): Promise<boolean> => {
+    startingRef.current ??= api.startPublic(code).then((result) => {
+      if (result.state !== 'open') {
+        close(result.state);
+        return false;
+      }
+      saveInvite(code, result.inviteCode);
+      setInvite(result.inviteCode);
+      return true;
+    }).finally(() => { startingRef.current = null; });
+    return startingRef.current;
+  }, [api, close]);
+
+  const renewRef = useRef<() => Promise<boolean>>(async () => false);
+  const onInviteClosed = useCallback((state: 'invalid' | 'used' | 'expired') => {
+    if (state === 'expired' && publicCode) void renewRef.current().catch(() => undefined);
+    else close(state);
+  }, [close, publicCode]);
   const uploads = usePhotoUploads({ inviteCode, api, prepare, onInviteClosed });
+
+  /** O convite do link público venceu (24 h): começa outro. As fotos eram dele, então voltam a pedir envio. */
+  renewRef.current = async () => {
+    uploads.expireAll();
+    setDraft(withoutPhotoKeys);
+    return publicCode ? start(publicCode) : false;
+  };
+
+  /** Sai da 1ª etapa. No link público, é aqui que o cadastro começa no servidor. */
+  const leaveTutor = async () => {
+    if (invite || !publicCode) return forward(1);
+    if (starting === 'starting') return;
+    setStarting('starting');
+    try {
+      if (await start(publicCode)) forward(1);
+      setStarting('idle');
+    } catch {
+      setStarting('failed');
+    }
+  };
 
   /** O rascunho com a chave do R2 de cada foto que já subiu. */
   const resolved = useMemo<RegistrationDraft>(
@@ -56,8 +125,8 @@ export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: str
   );
 
   useEffect(() => {
-    if (!finished) saveDraft(inviteCode, resolved);
-  }, [inviteCode, resolved, finished]);
+    if (!finished) saveDraft(draftKey, resolved);
+  }, [draftKey, resolved, finished]);
   useLeaveWarning(!finished && (isDirty(draft) || editing !== null || submission.kind === 'sending'));
 
   /** Envia uma vez: um toque a mais enquanto envia não chama de novo, e nunca há reenvio automático. */
@@ -85,23 +154,41 @@ export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: str
     setSubmission({ kind: 'sending' });
     try {
       await api.submit(toPayload(resolved, inviteCode));
-      clearDraft(inviteCode);
-      setSubmission({ kind: 'done', tutorName: draft.tutor.name, dogNames: draft.dogs.map((dog) => dog.name.trim()) });
+      const dogNames = draft.dogs.map((dog) => dog.name.trim());
+      clearDraft(draftKey);
+      if (publicCode) {
+        clearInvite(publicCode);
+        saveSent(dogNames);
+      }
+      setSubmission({ kind: 'done', tutorName: draft.tutor.name, dogNames });
     } catch (error) {
-      showFailure(submitFailureOf(error));
+      await showFailure(submitFailureOf(error));
     } finally {
       sendingRef.current = false;
     }
   };
 
   /** Leva o tutor ao lugar do erro, com o formulário preservado (o link continua aberto). */
-  const showFailure = (failure: SubmitFailure) => {
+  const showFailure = async (failure: SubmitFailure) => {
     switch (failure.kind) {
-      case 'link':
-        clearDraft(inviteCode);
-        return setSubmission({ kind: 'closed', state: failure.state });
+      case 'link': {
+        if (failure.state !== 'expired' || !publicCode) return close(failure.state);
+        const hadPhotos = draft.dogs.some((dog) => dog.photos.length > 0);
+        try {
+          if (!(await renewRef.current())) return;
+        } catch {
+          return setSubmission({ ...GENERIC, kind: 'failed' });
+        }
+        return setSubmission({
+          kind: 'failed',
+          title: 'O cadastro ficou aberto por mais de 24 horas.',
+          detail: hadPhotos
+            ? 'O que você digitou continua aqui, mas as fotos precisam ser enviadas de novo. Toque em Enviar cadastro para ver quais.'
+            : 'O que você digitou continua aqui. Toque em Enviar cadastro de novo.',
+        });
+      }
       case 'notice':
-        return setSubmission({ kind: 'failed', title: failure.title, detail: failure.detail });
+        return setSubmission({ ...failure, kind: 'failed' });
       case 'consent':
         setSubmission({ kind: 'idle' });
         return setConsentError(failure.message);
@@ -200,8 +287,8 @@ export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: str
     return before ? { name: before.veterinarianName, phone: before.veterinarianPhone } : null;
   };
 
-  if (submission.kind === 'done') return <SuccessScreen tutorName={submission.tutorName} dogNames={submission.dogNames} />;
-  if (submission.kind === 'closed') return <LinkStatusScreen state={submission.state} />;
+  if (submission.kind === 'done') return <SuccessScreen tutorName={submission.tutorName} dogNames={submission.dogNames} onRestart={publicLink?.restart} />;
+  if (submission.kind === 'closed') return <LinkStatusScreen state={submission.state} publicLink={publicLink !== undefined} onRestart={publicLink?.restart} />;
 
   return (
     <>
@@ -214,7 +301,8 @@ export function RegistrationForm({ inviteCode, api, prepare }: { inviteCode: str
             setDraft((d) => ({ ...d, tutor }));
             setTutorServerErrors({});
           }}
-          onNext={() => forward(1)}
+          starting={starting}
+          onNext={() => void leaveTutor()}
         />
       )}
       {step === 1 && editing && (
